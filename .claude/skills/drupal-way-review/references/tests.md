@@ -33,3 +33,10 @@ should add tests — and for every fix (step 5 of the review: add the test that 
   style's chart (not the View's wrapper template, which is the theme's), returning the decoded Chart.js
   definition: assert labels (periods in order), sums and series. e2e: wait for Chart.js's colour animation before
   comparing element colours.
+
+**e2e: click the form's own button, not the first submit (watch)**
+- A file field put a hidden "Upload" submit (core's `js-hide`) before Save in the deal form; four e2e files clicked
+  `form [type="submit"]` and timed out. Target `.form-actions [type="submit"]` — widgets may add buttons of their
+  own anywhere in a form.
+- A step that checks visible text of an element with a screen-reader note (`.vh`) reads it too (`innerText`):
+  compare the label element, not the whole step.

@@ -79,6 +79,10 @@ fi
 
 echo "==> Starting DDEV"
 ddev start
+# Private files (attachments of records) outside the web root: settings.php is
+# local (DDEV creates it), so add the path once.
+grep -q "^\$settings\['file_private_path'\]" web/sites/default/settings.php \
+  || echo "\$settings['file_private_path'] = '../private';" >> web/sites/default/settings.php
 echo "==> Installing Composer dependencies (the first run takes a few minutes)"
 ddev composer install --no-interaction
 URL=$(ddev describe -j | python3 -c 'import json,sys; print(json.load(sys.stdin)["raw"]["primary_url"])')

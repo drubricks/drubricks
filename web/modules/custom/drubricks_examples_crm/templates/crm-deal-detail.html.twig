@@ -1,8 +1,9 @@
 {#
 /**
  * @file
- * A deal: header (stage pill, company), value, stage progress, details,
- * company and contact cards and a timeline. compact: the side panel.
+ * A deal: header (stage pill, company), value, stage path, details, line
+ * items with totals, documents, company and contact cards and a timeline.
+ * compact: the side panel.
  */
 #}
 {% set sub %}
@@ -16,20 +17,48 @@
     <span class="dim text-sm">{{ 'deal value'|t }}</span>
   </div>
   {% endif %}
-  {% if stages %}
-  <ol class="flex gap-[3px] mb-2" aria-label="{{ 'Stage'|t }}">
-    {% for step in stages %}
-      <li class="flex-1 min-w-0 grid place-items-center px-0.5 {{ compact ? 'h-[26px] text-[10.5px]' : 'h-[30px] text-xs' }} font-semibold truncate first:rounded-l-lg last:rounded-r-lg
-        {{- step.state == 'current' ? ' bg-[var(--c)] text-on-accent' : (step.state == 'past' ? ' bg-[color-mix(in_srgb,var(--c)_18%,var(--bg-raised))] text-[color-mix(in_srgb,var(--c)_55%,var(--label))]' : ' bg-raised text-ink-2 shadow-[inset_0_0_0_.5px_var(--sep)]') }}"
-        style="--c: {{ color(step.color) }}"{% if step.state == 'current' %} aria-current="step"{% endif %} title="{{ step.label }}">
-        <span class="truncate max-w-full">{{ step.label }}</span>{% if step.state == 'past' %}<span class="vh"> {{ '(passed)'|t }}</span>{% elseif step.state == 'current' %}<span class="vh"> {{ '(current)'|t }}</span>{% endif %}
-      </li>
-    {% endfor %}
-  </ol>
-  {% endif %}
+  {{ stages }}
 
   {% include '@drubricks_core/drubricks-facts.html.twig' with {title: 'Details'|t, facts: facts} only %}
   {{ fields }}
+
+  {% if lines %}
+    {{ include('drubricks:group-title', {title: 'Line items'|t}, with_context = false) }}
+    {% if lines.rows %}
+      {# The side panel is narrow: product, amount and actions only. #}
+      {% embed 'drubricks:data-table' with {compact: true, lines: lines, narrow: compact, columns: [
+        {label: 'Product or service'|t},
+      ]|merge(compact ? [] : [
+        {label: 'Quantity'|t, num: true},
+        {label: 'Unit price'|t, num: true},
+        {label: 'Discount'|t, num: true},
+      ])|merge([
+        {label: 'Amount'|t, num: true},
+        {label: 'Actions'|t},
+      ])} only %}
+        {% block body %}{% for line in lines.rows %}
+          <tr>
+            <td>{{ line.name }}</td>
+            {% if not narrow %}<td class="num">{{ line.quantity }}</td><td class="num">{{ line.price }}</td><td class="num">{{ line.discount }}</td>{% endif %}
+            <td class="num">{{ line.total }}</td>
+            <td><div class="flex gap-0.5">
+              {%- if line.edit %}<a class="icon-btn" href="{{ line.edit.url }}"{{ line.edit.attributes }} aria-label="{{ 'Edit @label'|t({'@label': line.name}) }}">{{ icon('kit', 'i-pencil') }}</a>{% endif -%}
+              {%- if line.delete %}<a class="icon-btn" href="{{ line.delete.url }}"{{ line.delete.attributes }} aria-label="{{ 'Delete @label'|t({'@label': line.name}) }}">{{ icon('kit', 'i-trash') }}</a>{% endif -%}
+            </div></td>
+          </tr>
+        {% endfor %}{% endblock %}
+      {% endembed %}
+      {{ include('drubricks:totals', {rows: lines.totals}, with_context = false) }}
+    {% endif %}
+    {% if lines.add %}
+      <a class="btn small mb-3" href="{{ lines.add.url }}"{{ lines.add.attributes }}>{{ icon('kit', 'i-plus') }}{{ 'Add line item'|t }}</a>
+    {% endif %}
+  {% endif %}
+
+  {% if documents %}
+    {{ include('drubricks:group-title', {title: 'Documents'|t}, with_context = false) }}
+    {{ documents }}
+  {% endif %}
 
   {% if company or contact %}
     {{ include('drubricks:group-title', {title: 'Company & contact'|t}, with_context = false) }}

@@ -420,3 +420,13 @@ msgstr[2] "Zaznaczono @count"
 msgctxt "UI kit"
 msgid "Close"
 msgstr "Zamknij"
+
+# The stage path component (drubricks:steps).
+msgid "Stage"
+msgstr "Etap"
+
+msgid "(passed)"
+msgstr "(zakończony)"
+
+msgid "(current)"
+msgstr "(bieżący)"

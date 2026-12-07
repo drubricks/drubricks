@@ -38,14 +38,19 @@ class DrubricksEntityForm extends ContentEntityForm {
   /**
    * Where the shell goes after a save.
    *
-   * Back to the board / calendar the modal was opened from (record open in
-   * the side panel), otherwise the record's page.
+   * A part of another record (ScreenHandler::parent()): the page the modal
+   * was opened on, or the parent. Otherwise back to the board / calendar the
+   * modal was opened from (record open in the side panel), or the record.
    */
   protected function returnUrl(): Url {
     $entity = $this->entity;
     $type = $entity->getEntityType();
     if ($type->hasHandlerClass('drubricks_screen')) {
       $handler = $this->entityTypeManager->getHandler($type->id(), 'drubricks_screen');
+      if ($parent = $handler->parent($entity)) {
+        $page = HtmxResponses::currentPage($this->getRequest());
+        return $page !== NULL ? Url::fromUserInput($page) : $parent->toUrl();
+      }
       $view = ScreenViews::cameFrom($this->getRequest(), $type, $handler, ['open' => $entity->id()]);
       if ($view) {
         return $view;

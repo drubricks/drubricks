@@ -1,0 +1,21 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Attachment
+status: stable
+group: Detail view
+description: 'Kit attachment (.attachment): a file of a record with an icon for its type, its name (a link when url is set) and a line of meta (size, who added it). Put several in ul.attachments. The theme renders core''s file links (file fields, the upload widget) with it.'
+props:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string, title: File name }
+    url: { type: string, title: Download URL }
+    mime: { type: string, title: 'MIME type (picks the icon)' }
+    meta: { type: string, title: 'Meta line (size, date)' }
+    attributes:
+      type: Drupal\Core\Template\Attribute
+      title: Attributes
+      description: Extra HTML attributes for the root element.
+slots:
+  actions:
+    title: Actions
+    description: 'Buttons at the end of the row, e.g. "Remove" in a form.'

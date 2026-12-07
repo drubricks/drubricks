@@ -16,6 +16,7 @@ use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Template\Attribute;
@@ -24,6 +25,7 @@ use Drupal\drubricks_core\Access\AccessibleRecordsTrait;
 use Drupal\drubricks_core\Datetime\RelativeDayTrait;
 use Drupal\drubricks_core\Entity\PreloadReferencesTrait;
 use Drupal\drubricks_core\Entity\DrubricksEntityInterface;
+use Drupal\drubricks_core\Form\StageForm;
 use Drupal\drubricks_core\Htmx\Swap;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -58,6 +60,11 @@ class ScreenHandler implements EntityHandlerInterface {
    */
   protected TimeInterface $time;
 
+  /**
+   * The form builder (the stage path).
+   */
+  protected FormBuilderInterface $formBuilder;
+
   public function __construct(
     protected readonly EntityTypeInterface $entityType,
     protected readonly EntityTypeManagerInterface $entityTypeManager,
@@ -76,6 +83,7 @@ class ScreenHandler implements EntityHandlerInterface {
       $container->get('date.formatter'),
     );
     $instance->time = $container->get('datetime.time');
+    $instance->formBuilder = $container->get('form_builder');
     return $instance;
   }
 
@@ -332,16 +340,82 @@ class ScreenHandler implements EntityHandlerInterface {
    * - order: integer field saved with the position inside a lane (optional);
    * - sum: numeric field summed per lane in the lane header (optional);
    * - filter: entity reference field offered as a filter above the board;
+   * - exits: lanes off the main path (lost, cancelled): the stage path
+   *   (stagePath()) sets them apart at its end;
    * - default: TRUE when the board is the main view (sidebar, Board / List
    *   switch first, redirect after a delete).
    * A move is saved through the generic PATCH endpoint with field access
    * and entity validation; a refused move is reverted with the message.
    *
-   * @return array{field: string, lanes: array<string, array{0: string, 1: string}>, order?: string, sum?: string, filter?: string, default?: bool}|null
+   * @return array{field: string, lanes: array<string, array{0: string, 1: string}>, order?: string, sum?: string, filter?: string, exits?: string[], default?: bool}|null
    *   The board definition.
    */
   public function board(): ?array {
     return NULL;
+  }
+
+  /**
+   * The stages of a record along its board's lanes (kit .steps).
+   *
+   * Lanes before the record's lane are done, the following ones next; exit
+   * lanes (board() 'exits') come last.
+   *
+   * @return list<array{value: string, label: string, color: string, state: 'done'|'current'|'next', exit: bool}>
+   *   The steps; empty without a board.
+   */
+  public function steps(ContentEntityInterface $entity): array {
+    $board = $this->board();
+    if (!$board) {
+      return [];
+    }
+    $exits = $board['exits'] ?? [];
+    $current = (string) $entity->get($board['field'])->value;
+    $path = array_diff(array_keys($board['lanes']), $exits);
+    $position = array_search($current, $path, TRUE);
+    $steps = [];
+    foreach ([...$path, ...$exits] as $index => $value) {
+      [$label, $color] = $board['lanes'][$value];
+      $steps[] = [
+        'value' => (string) $value,
+        'label' => (string) $label,
+        'color' => $color,
+        'state' => match (TRUE) {
+          $value === $current => 'current',
+          $position !== FALSE && $index < $position => 'done',
+          default => 'next',
+        },
+        'exit' => in_array($value, $exits, TRUE),
+      ];
+    }
+    return $steps;
+  }
+
+  /**
+   * The stage path of a record: its board's lanes, the current one filled.
+   *
+   * Users who may change the lane field get a step per stage that moves the
+   * record there (StageForm: field access and entity validation, like a board
+   * move); others see the path only. Place it in detail() / panel().
+   *
+   * @return array
+   *   A render array; empty without a board.
+   */
+  public function stagePath(ContentEntityInterface $entity): array {
+    $board = $this->board();
+    if (!$board) {
+      return [];
+    }
+    if ($entity->access('update') && $entity->get($board['field'])->access('edit')) {
+      return $this->formBuilder->getForm(StageForm::class, $entity);
+    }
+    return [
+      '#type' => 'component',
+      '#component' => 'drubricks:steps',
+      '#props' => [
+        'steps' => $this->steps($entity),
+        'label' => (string) $entity->get($board['field'])->getFieldDefinition()->getLabel(),
+      ],
+    ];
   }
 
   /**
@@ -472,6 +546,24 @@ class ScreenHandler implements EntityHandlerInterface {
   }
 
   /**
+   * Props 'url' + 'attributes' of a link that opens a form in a modal.
+   *
+   * Edit / delete a record, add a part of it (ScreenHandler::parent()) — the
+   * form comes back to the page it was opened on.
+   *
+   * @return array{url?: string, attributes?: \Drupal\Core\Template\Attribute}
+   *   Empty when the user may not open the form.
+   */
+  protected function modalLink(Url $url, string $title): array {
+    if (!$url->access($this->currentUser)) {
+      return [];
+    }
+    $link = ['#attributes' => []];
+    Swap::modal($link, $url, $title);
+    return ['url' => $url->toString(), 'attributes' => new Attribute($link['#attributes'])];
+  }
+
+  /**
    * Cache metadata of what the screen shows for these records.
    *
    * The records and the records they reference (a contact's company, a
@@ -511,6 +603,17 @@ class ScreenHandler implements EntityHandlerInterface {
    */
   protected function referenceLabel(ContentEntityInterface $entity, string $field): string {
     return (string) $this->referenced($entity, $field)?->label();
+  }
+
+  /**
+   * The record this one is a part of (a deal's line item → the deal), or NULL.
+   *
+   * A part is added, edited and deleted in a modal on its parent's page (add
+   * form: ?<reference field>=<parent id>); the forms return to the page they
+   * were opened on, or to the parent.
+   */
+  public function parent(EntityInterface $entity): ?EntityInterface {
+    return NULL;
   }
 
   /**

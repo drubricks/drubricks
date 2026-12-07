@@ -1,0 +1,18 @@
+<div class="grid max-w-xl gap-4">
+  {% include 'drubricks:steps' with {label: 'Stage', steps: [
+    {label: 'Lead', color: 'gray', state: 'done'},
+    {label: 'Qualified', color: 'blue', state: 'done'},
+    {label: 'Proposal', color: 'purple', state: 'current'},
+    {label: 'Negotiation', color: 'orange', state: 'next'},
+    {label: 'Won', color: 'green', state: 'next'},
+    {label: 'Lost', color: 'red', state: 'next', exit: true},
+  ]} only %}
+  {# An exit stage reached: the path is left, the exit is current. #}
+  {% include 'drubricks:steps' with {label: 'Stage', steps: [
+    {label: 'Lead', color: 'gray', state: 'next'},
+    {label: 'Qualified', color: 'blue', state: 'next'},
+    {label: 'Proposal', color: 'purple', state: 'next'},
+    {label: 'Won', color: 'green', state: 'next'},
+    {label: 'Lost', color: 'red', state: 'current', exit: true},
+  ]} only %}
+</div>

@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * A file field in an entity view: the files as a kit attachment list.
+ */
+#}
+{% set classes = ['drubricks-field', 'field--name-' ~ field_name|clean_class, 'field--label-' ~ label_display] %}
+<div{{ attributes.addClass(classes) }}>
+  {% if not label_hidden %}
+    <div{{ title_attributes.addClass('field__label', label_display == 'visually_hidden' ? 'visually-hidden') }}>{{ label }}</div>
+  {% endif %}
+  <ul class="attachments">
+    {% for item in items %}<li{{ item.attributes }}>{{ item.content }}</li>{% endfor %}
+  </ul>
+</div>

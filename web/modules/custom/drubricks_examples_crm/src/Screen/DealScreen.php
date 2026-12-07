@@ -6,6 +6,7 @@ namespace Drupal\drubricks_examples_crm\Screen;
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Url;
 use Drupal\drubricks_core\Entity\ColorTokens;
 use Drupal\drubricks_core\Screen\ScreenHandler;
 use Drupal\drubricks_examples_crm\Entity\Company;
@@ -52,6 +53,7 @@ class DealScreen extends ScreenHandler {
       'field' => 'stage',
       'lanes' => $lanes,
       'sum' => 'value',
+      'exits' => ['lost'],
       'default' => TRUE,
     ];
   }
@@ -112,25 +114,6 @@ class DealScreen extends ScreenHandler {
     $show_value = $this->shows($entity, 'value');
     $show_stage = $this->shows($entity, 'stage');
     $owner = $entity->getOwnerId() ? $entity->getOwner() : NULL;
-    // Stage progress: the path to "won"; a lost deal marks where it stopped.
-    $path = array_diff_key(Deal::stages(), ['lost' => 1]);
-    $position = array_search($stage === 'lost' ? 'won' : $stage, array_keys($path), TRUE);
-    $steps = [];
-    foreach (array_keys($path) as $i => $key) {
-      $steps[] = [
-        'label' => (string) $path[$key],
-        'color' => Deal::STAGE_COLORS[$key],
-        'state' => match (TRUE) {
-          $stage === 'lost' => 'past',
-          $i < $position => 'past',
-          $i === $position => 'current',
-          default => 'next',
-        },
-      ];
-    }
-    if ($stage === 'lost') {
-      $steps[] = ['label' => (string) Deal::stages()['lost'], 'color' => 'red', 'state' => 'current'];
-    }
     $late = $close && !$entity->isClosed() && $this->isPast($close);
     return [
       '#theme' => 'crm_deal_detail',
@@ -141,7 +124,7 @@ class DealScreen extends ScreenHandler {
         'label' => (string) (Deal::stages()[$stage] ?? $stage),
         'color' => Deal::STAGE_COLORS[$stage] ?? 'gray',
       ] : NULL,
-      '#stages' => $show_stage ? $steps : [],
+      '#stages' => $show_stage ? $this->stagePath($entity) : [],
       '#company' => $this->miniItem($company, implode(' · ', array_filter([
         (string) $company?->get('industry')->value,
         (string) $company?->get('city')->value,
@@ -169,10 +152,71 @@ class DealScreen extends ScreenHandler {
         ],
       ]),
       // Fields added in Manage fields (and others it does not place).
-      '#fields' => $this->displayFields($entity, ['value', 'stage', 'company', 'contact', 'close_date', 'uid']),
+      '#fields' => $this->displayFields($entity, [
+        'value',
+        'stage',
+        'company',
+        'contact',
+        'close_date',
+        'uid',
+        'documents',
+      ]),
+      // With the formatter of Manage display (core's file links, kit attachments).
+      '#documents' => $this->shows($entity, 'documents') && !$entity->get('documents')->isEmpty()
+        ? $entity->get('documents')->view($this->display($entity)->getComponent('documents'))
+        : [],
+      '#lines' => $this->lineItems($entity),
       '#feed' => $this->timeline([], [$entity]),
-      '#cache' => ['max-age' => $this->untilMidnight()],
+      '#cache' => ['max-age' => $this->untilMidnight(), 'tags' => ['crm_deal_item_list']],
     ];
+  }
+
+  /**
+   * The deal's line items, their totals and the "add" link, or NULL.
+   *
+   * @return array{rows: list<array<string, mixed>>, totals: list<array{label: string, value: string, total?: bool}>, add: array}|null
+   *   NULL when the user sees no line and may not add one.
+   */
+  private function lineItems(Deal $deal): ?array {
+    $rows = [];
+    $subtotal = 0.0;
+    $total = 0.0;
+    foreach ($deal->lines() as $line) {
+      if (!$line->access('view')) {
+        continue;
+      }
+      $subtotal += $line->subtotal();
+      $total += $line->total();
+      $discount = (float) $line->get('discount')->value;
+      $rows[] = [
+        'name' => (string) $line->label(),
+        'quantity' => self::decimal((float) $line->get('quantity')->value),
+        'price' => self::money((float) $line->get('unit_price')->value),
+        'discount' => $discount > 0 ? self::decimal($discount) . ' %' : '',
+        'total' => self::money($line->total()),
+        'edit' => $line->access('update') ? $this->modalLink($line->toUrl('edit-form'), (string) $this->t('Edit @label', ['@label' => $line->label()])) : [],
+        'delete' => $line->access('delete') ? $this->modalLink($line->toUrl('delete-form'), (string) $this->t('Delete @label?', ['@label' => $line->label()])) : [],
+      ];
+    }
+    $add = $deal->access('update')
+      ? $this->modalLink(Url::fromRoute('entity.crm_deal_item.add_form', [], ['query' => ['deal' => $deal->id()]]), (string) $this->t('New line item'))
+      : [];
+    if (!$rows && !$add) {
+      return NULL;
+    }
+    $totals = [['label' => (string) $this->t('Subtotal'), 'value' => self::money($subtotal)]];
+    if ($subtotal - $total > 0.005) {
+      $totals[] = ['label' => (string) $this->t('Discounts'), 'value' => '−' . self::money($subtotal - $total)];
+    }
+    $totals[] = ['label' => (string) $this->t('Total'), 'value' => self::money($total), 'total' => TRUE];
+    return ['rows' => $rows, 'totals' => $rows ? $totals : [], 'add' => $add];
+  }
+
+  /**
+   * A quantity or a percentage without trailing zeros (2.5, 10).
+   */
+  private static function decimal(float $value): string {
+    return rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
   }
 
 }

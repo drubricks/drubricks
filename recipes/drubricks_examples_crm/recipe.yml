@@ -28,3 +28,9 @@ config:
         - 'create crm_deal'
         - 'edit own crm_deal'
         - 'delete own crm_deal'
+        # Line items follow their deal (DealItemAccessControlHandler): these
+        # let them be used at all, the deal decides who sees and changes them.
+        - 'view any crm_deal_item'
+        - 'create crm_deal_item'
+        - 'edit any crm_deal_item'
+        - 'delete any crm_deal_item'

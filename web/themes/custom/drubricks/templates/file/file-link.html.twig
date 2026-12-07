@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * A link to a file (core's file formatters, the upload widget) as a kit
+ * attachment: icon by type, name, size.
+ */
+#}
+{{ include('drubricks:attachment', {
+  name: link['#title'] ~ '',
+  url: link['#url'].toString(),
+  mime: file.getMimeType() ~ '',
+  meta: file_size ~ '',
+}, with_context = false) }}

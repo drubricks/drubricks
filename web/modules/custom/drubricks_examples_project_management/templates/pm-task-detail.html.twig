@@ -1,7 +1,7 @@
 {#
 /**
  * @file
- * A task: header (key, status and priority tags, project), details
+ * A task: header (key, status and priority tags, project), status path, details
  * (assignee, due date with overdue colour), description, project card.
  * compact: the side panel (no header).
  */
@@ -13,6 +13,7 @@
   {%- if project %}<span aria-hidden="true">·</span>{% if project.link %}<a class="link" href="{{ project.link.url }}"{{ project.link.attributes }}>{{ project.title }}</a>{% else %}<span>{{ project.title }}</span>{% endif %}{% endif %}
 {% endset %}
 {% set body %}
+  {{ stages }}
   {% include '@drubricks_core/drubricks-facts.html.twig' with {title: 'Details'|t, first: compact, facts: facts} only %}
   {{ fields }}
 

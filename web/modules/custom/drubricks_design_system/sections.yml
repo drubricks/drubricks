@@ -108,15 +108,16 @@ data:
   title: 'Avatars, tags & badges'
   group: 'Components'
   icon: person
-  keywords: 'avatars stack tags badges pills tiles priority points progress mark text helpers'
+  keywords: 'avatars stack tags badges pills tiles priority points progress stages steps path mark text helpers'
   lead: 'Small data-display pieces. Colours are token names (<code>teal</code>, <code>red</code> …), rendered as <code>var(--teal)</code> — never hex values.'
-  components: [avatar, avatar-stack, badge, tag, priority, points, pill, tile, progress, empty-line]
+  components: [avatar, avatar-stack, badge, tag, priority, points, pill, tile, progress, steps, empty-line]
   examples:
     - { title: 'Avatars — initials from <code>name</code>, sizes xs · sm · md · xl, <code>accent</code>', file: data/avatars }
     - { title: 'Avatar stack — overlapping, “+N” for the rest (<code>max</code>)', file: data/avatar-stack }
     - { title: 'Tags, priority, story points, highlight', file: data/tags }
     - { title: 'Status pills &amp; letter tiles — colour from a token', file: data/pills }
     - { title: 'Progress bar &amp; text helpers — <code>.dim</code>, <code>.link</code>, <code>.overdue</code>, empty line', file: data/progress, block: true }
+    - { title: 'Stage path — the stages of a process, an <code>exit</code> stage set apart. On a record: <code>ScreenHandler::stagePath()</code> builds it from the board, with a button per stage for users who may move the record', file: data/steps, block: true }
 tabs:
   title: 'Tabs'
   group: 'Components'
@@ -131,12 +132,13 @@ table:
   title: 'Data table & pager'
   group: 'Components'
   icon: chart
-  keywords: 'table pager pagination sort sortable columns rows compact num'
+  keywords: 'table pager pagination sort sortable columns rows compact num totals line items sum'
   lead: 'A data table with a sticky header, hover rows, <code>num</code> columns, selected rows and <code>compact</code> rows. Columns with <code>sort</code> get a header button and <code>aria-sort</code>; <code>sortable: true</code> sorts in the browser. The pager links to <code>?page=</code> like a Drupal pager.'
-  components: [data-table, pager]
+  components: [data-table, pager, totals]
   examples:
     - { title: 'Sortable table with a pager', file: table/sortable, block: true }
     - { title: 'Compact — <code>compact: true</code>; single clickable rows with <code>click</code>', file: table/compact, block: true }
+    - { title: 'Line items with totals — <code>drubricks:totals</code> under the table, the grand total with <code>total: true</code>. Live example: CRM → a deal → Line items (the deal''s value is their sum)', file: table/totals, block: true }
 views-table:
   title: 'Table view (Views)'
   group: 'Patterns'
@@ -228,11 +230,12 @@ detail:
   title: 'Detail view'
   group: 'Patterns'
   icon: doc
-  keywords: 'detail record header title actions linked minis composer inspector'
-  lead: 'The record page used in the content pane and in the inspector: a header with an avatar or tile, an editable title, a sub line and actions; then groups, linked records as mini cards and a composer.'
-  components: [detail-header, minis, mini, composer]
+  keywords: 'detail record header title actions linked minis composer inspector attachments files documents upload'
+  lead: 'The record page used in the content pane and in the inspector: a header with an avatar or tile, an editable title, a sub line and actions; then groups, linked records as mini cards, attachments and a composer.'
+  components: [detail-header, minis, mini, attachment, composer]
   examples:
     - { title: 'Record header, linked records, composer', file: detail/record, block: true }
+    - { title: 'Attachments — an icon by file type, the name, a meta line, actions. Core''s file fields and the upload widget (several files, reordered with tabledrag) look like this with no extra code: the theme renders core''s file links with it. Live example: CRM → a deal → Edit → Documents', file: detail/attachments, block: true }
     - { title: 'Inspector header label &amp; empty state', file: detail/inspector, block: true, wrap: 'mock h-56 w-80 bg-inspector' }
 menus:
   title: 'Menus & popovers'

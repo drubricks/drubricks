@@ -1,0 +1,11 @@
+{#
+/**
+ * @file
+ * The stage path of a record as a form (StageForm): a step holds the button
+ * that moves the record to that stage; the current step is plain text.
+ */
+#}
+{% embed 'drubricks:steps' with {steps: form['#steps'], label: form['#label'], buttons: form.stages} only %}
+  {% block step %}{% if buttons[step.value] is defined %}{{ buttons[step.value] }}{% else %}<span>{{ step.label }}</span>{% endif %}{% endblock %}
+{% endembed %}
+{{ form|without('stages') }}

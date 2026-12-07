@@ -31,6 +31,7 @@ final class DashboardBlocksTest extends KernelTestBase {
     'inline_form_errors',
     'options',
     'datetime',
+    'file',
     'link',
     'charts',
     'charts_chartjs',
@@ -45,6 +46,7 @@ final class DashboardBlocksTest extends KernelTestBase {
     $this->installEntitySchema('crm_company');
     $this->installEntitySchema('crm_contact');
     $this->installEntitySchema('crm_deal');
+    $this->installEntitySchema('crm_deal_item');
     $this->assertDashboardBlocks('drubricks_examples_crm', [
       'dashboard_stats' => [
         'drubricks_crm_open_pipeline',

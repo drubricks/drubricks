@@ -54,9 +54,9 @@ Rules the components follow:
 | Forms | `form-layout`, `form-row`, `form-item`, `field`, `select`, `textarea`, `checkbox`, `radio`, `fieldset`, `password`* (+ strength meter) |
 | List rows | `row`, `list-section`, `empty-state` |
 | Grouped lists | `group`, `group-row`, `group-title` |
-| Avatars, tags & badges | `avatar`, `avatar-stack`, `badge`, `tag`, `pill`, `tile`, `priority`, `points`, `progress`, `empty-line` |
+| Avatars, tags & badges | `avatar`, `avatar-stack`, `badge`, `tag`, `pill`, `tile`, `priority`, `points`, `progress`, `steps`, `empty-line` |
 | Tabs | `tabs`, `tab-panel` |
-| Data table & pager | `data-table`*, `pager` |
+| Data table & pager | `data-table`*, `totals`, `pager` |
 | Alerts | `alert`* |
 | Skeleton & spinner | `spinner`, `skeleton` |
 | Comments & feed | `thread`, `comment`, `feed`, `feed-item` |
@@ -64,7 +64,7 @@ Rules the components follow:
 | Week calendar | `calendar`* |
 | Board | `board`* |
 | Dashboard | `greeting`, `stats`, `stat`, `panels`, `panel`, `p-row`, `bar-row` |
-| Detail view | `detail-header`, `minis`, `mini`, `composer`; inspector label: `toolbar` with `kind`; inspector empty state: `empty-state` with `icon` |
+| Detail view | `detail-header`, `minis`, `mini`, `attachment`, `composer`; inspector label: `toolbar` with `kind`; inspector empty state: `empty-state` with `icon` |
 | Menus & popovers | `menu-button`*, `context-menu`*, `popover-button`* |
 | Popups & HUD | `modal-button`*, `hud-button`* |
 | Tooltip | `tooltip` (and the `tip` prop of `button`, `icon-button`, `tb-btn`, `pill`, `avatar`) |

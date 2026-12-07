@@ -40,6 +40,7 @@ final class AppRecipesTest extends BrowserTestBase {
   private const DEMO_RECORDS = [
     'crm_contact' => 10,
     'crm_deal' => 27,
+    'crm_deal_item' => 5,
     'pm_task' => 18,
     'booking' => 31,
   ];

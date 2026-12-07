@@ -19,7 +19,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await login(page);
 const stamp = Date.now().toString(36);
 const form = 'form#drubricks-entity-form';
-const submit = `${form} [type="submit"]:not([data-drubricks-modal-close])`;
+const submit = `${form} .form-actions [type="submit"]:not([data-drubricks-modal-close])`;
 
 for (const type of TYPES) {
   const name = `E2E ${stamp} ${type.path.split('/').pop()}`;

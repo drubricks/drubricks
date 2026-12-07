@@ -68,7 +68,7 @@ const name = `E2E board ${Date.now().toString(36)}`;
 await page.fill('.modal input[name="name[0][value]"]', name);
 const company = await page.locator('.modal select[name="company"] option:not([value="_none"])').first().getAttribute('value');
 await page.selectOption('.modal select[name="company"]', company);
-await page.click('.modal form [type="submit"]:not([data-drubricks-modal-close])');
+await page.click('.modal form .form-actions [type="submit"]:not([data-drubricks-modal-close])');
 // Saved from the board: the board stays, the new deal opens in the panel.
 await page.waitForSelector(`#drubricks-inspector h3:has-text("${name}")`, { timeout: 10000 });
 check(new URL(page.url()).pathname === '/apps/crm/deals', 'after adding, still on the board');

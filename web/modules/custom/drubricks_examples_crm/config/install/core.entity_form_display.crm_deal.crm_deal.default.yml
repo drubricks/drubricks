@@ -4,6 +4,7 @@ dependencies:
   module:
     - datetime
     - drubricks_examples_crm
+    - file
 id: crm_deal.crm_deal.default
 targetEntityType: crm_deal
 bundle: crm_deal
@@ -26,6 +27,13 @@ content:
     weight: 1
     region: content
     settings: {}
+    third_party_settings: {}
+  documents:
+    type: file_generic
+    weight: 5
+    region: content
+    settings:
+      progress_indicator: throbber
     third_party_settings: {}
   name:
     type: string_textfield

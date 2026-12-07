@@ -1,0 +1,25 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Stage path
+status: stable
+group: Avatars, tags & badges
+description: 'Kit stage path (ol.steps): the stages of a process, the passed ones tinted and the current one filled, each in a colour token; exit stages (lost, cancelled) set apart at the end. Override the "step" block to put a button in a step (ScreenHandler::stagePath() does, to move the record).'
+props:
+  type: object
+  required: [steps]
+  properties:
+    steps:
+      type: array
+      title: Stages
+      items:
+        type: object
+        required: [label, state]
+        properties:
+          label: { type: string, title: Label }
+          color: { type: string, title: Colour token }
+          state: { type: string, title: State, enum: [done, current, next] }
+          exit: { type: boolean, title: 'Off the main path (lost, cancelled)' }
+    label: { type: string, title: Accessible name of the list }
+    attributes:
+      type: Drupal\Core\Template\Attribute
+      title: Attributes
+      description: Extra HTML attributes for the root element.

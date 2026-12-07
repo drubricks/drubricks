@@ -6,10 +6,17 @@ namespace Drupal\Tests\drubricks_examples_crm\Kernel;
 
 use Drupal\Core\Access\AccessResultReasonInterface;
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Form\FormState;
+use Drupal\Core\Render\Element;
+use Drupal\drubricks_core\Form\StageForm;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\drubricks_examples_crm\Entity\Company;
 use Drupal\drubricks_examples_crm\Entity\Contact;
 use Drupal\drubricks_examples_crm\Entity\Deal;
+use Drupal\drubricks_examples_crm\Entity\DealItem;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\file\Entity\File;
 use Drupal\Tests\drubricks_core\Traits\AdminViewTestTrait;
 use Drupal\Tests\drubricks_core\Traits\ChartViewTestTrait;
 use Drupal\Tests\drubricks_core\Traits\TableViewTestTrait;
@@ -45,6 +52,7 @@ final class CrmTest extends KernelTestBase {
     'inline_form_errors',
     'options',
     'datetime',
+    'file',
     'link',
     'charts',
     'charts_chartjs',
@@ -55,10 +63,21 @@ final class CrmTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
+  protected function setUpFilesystem(): void {
+    parent::setUpFilesystem();
+    // Deal documents are private files.
+    $this->setSetting('file_private_path', $this->siteDirectory . '/private');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   protected function setUp(): void {
     parent::setUp();
     $this->installEntitySchema('user');
-    foreach (['crm_company', 'crm_contact', 'crm_deal'] as $type) {
+    $this->installEntitySchema('file');
+    $this->installSchema('file', ['file_usage']);
+    foreach (['crm_company', 'crm_contact', 'crm_deal', 'crm_deal_item'] as $type) {
       $this->installEntitySchema($type);
     }
     $this->createUser();
@@ -309,6 +328,136 @@ final class CrmTest extends KernelTestBase {
     $report = $this->renderChartView('crm_deal_chart', 'default', ['stage' => 'won'])['definition'];
     $this->assertSame(['Won'], array_column($report['data']['datasets'], 'label'));
     $this->assertCount(3, $report['data']['labels'], 'every month with a won deal');
+  }
+
+  /**
+   * The stage path follows the board; a move keeps the deal rules.
+   */
+  public function testStagePath(): void {
+    $company = Company::create(['name' => 'Acme']);
+    $company->save();
+    $deal = Deal::create(['name' => 'Big one', 'company' => $company->id(), 'stage' => 'proposal', 'value' => 900]);
+    $deal->save();
+    $screen = $this->container->get('entity_type.manager')->getHandler('crm_deal', 'drubricks_screen');
+
+    $states = array_column($screen->steps($deal), 'state', 'value');
+    $this->assertSame([
+      'lead' => 'done',
+      'qualified' => 'done',
+      'proposal' => 'current',
+      'negotiation' => 'next',
+      'won' => 'next',
+      'lost' => 'next',
+    ], $states);
+    $lost = $screen->steps(Deal::create(['stage' => 'lost']));
+    $this->assertSame(['lead', 'qualified', 'proposal', 'negotiation', 'won', 'lost'], array_column($lost, 'value'));
+    $this->assertSame(['next', 'next', 'next', 'next', 'next', 'current'], array_column($lost, 'state'));
+    $this->assertSame([FALSE, FALSE, FALSE, FALSE, FALSE, TRUE], array_column($lost, 'exit'));
+
+    // An editor gets a button per other stage; a reader only the path.
+    $form = $screen->stagePath($deal);
+    $this->assertSame('drubricks_stage_form', $form['#form_id']);
+    $this->assertSame(['lead', 'qualified', 'negotiation', 'won', 'lost'], Element::children($form['stages']));
+    $this->setUpCurrentUser([], ['view any crm_deal']);
+    $this->assertSame('drubricks:steps', $screen->stagePath($deal)['#component']);
+    $this->setUpCurrentUser([], ['administer crm']);
+
+    $this->assertSame('negotiation', $this->moveToStage($deal, 'negotiation')->getStage());
+    // Won without a close date is refused: the deal keeps its stage.
+    $this->assertSame('negotiation', $this->moveToStage($deal, 'won')->getStage());
+    $deal->set('close_date', '2026-01-31')->save();
+    $this->assertSame('won', $this->moveToStage($deal, 'won')->getStage());
+  }
+
+  /**
+   * Documents of a deal are private: only users who may view it download them.
+   */
+  public function testDocumentsFollowDealAccess(): void {
+    $owner = $this->createUser(['view own crm_deal']);
+    $stranger = $this->createUser(['view own crm_deal']);
+    $file_system = $this->container->get('file_system');
+    $directory = 'private://';
+    $file_system->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
+    $file_system->saveData('%PDF-1.4', 'private://offer.pdf');
+    $file = File::create(['uri' => 'private://offer.pdf', 'uid' => $owner->id()]);
+    $file->setPermanent();
+    $file->save();
+    $company = Company::create(['name' => 'Acme']);
+    $company->save();
+    Deal::create([
+      'name' => 'Big one',
+      'company' => $company->id(),
+      'uid' => $owner->id(),
+      'documents' => [$file->id()],
+    ])->save();
+
+    $download = function (AccountInterface $account): array {
+      $this->container->get('current_user')->setAccount($account);
+      return $this->container->get('module_handler')->invokeAll('file_download', ['private://offer.pdf']);
+    };
+    $this->assertNotContains(-1, $download($owner));
+    $this->assertContains(-1, $download($stranger));
+  }
+
+  /**
+   * A deal with line items is worth their sum; lines follow the deal's access.
+   */
+  public function testLineItems(): void {
+    $company = Company::create(['name' => 'Acme']);
+    $company->save();
+    // Both may work with line items; the deal decides whose they are.
+    $permissions = [
+      'view own crm_deal',
+      'edit own crm_deal',
+      'view any crm_deal_item',
+      'create crm_deal_item',
+      'edit any crm_deal_item',
+    ];
+    $alice = $this->createUser($permissions);
+    $bob = $this->createUser($permissions);
+    $deal = Deal::create(['name' => 'Big one', 'company' => $company->id(), 'uid' => $alice->id(), 'value' => 5]);
+    $deal->save();
+
+    $licences = DealItem::create([
+      'name' => 'Licences',
+      'deal' => $deal->id(),
+      'quantity' => 10,
+      'unit_price' => 400,
+      'discount' => 10,
+    ]);
+    $licences->save();
+    DealItem::create(['name' => 'Training', 'deal' => $deal->id(), 'quantity' => 2, 'unit_price' => 750])->save();
+    // 10 × 400 − 10 % + 2 × 750.
+    $this->assertEquals(5100, Deal::load($deal->id())->get('value')->value);
+    $licences->set('quantity', 5)->save();
+    $this->assertEquals(3300, Deal::load($deal->id())->get('value')->value);
+    $licences->delete();
+    $this->assertEquals(1500, Deal::load($deal->id())->get('value')->value);
+
+    // Only Alice, who may edit the deal, sees and changes its lines.
+    $training = DealItem::load(array_key_last(Deal::load($deal->id())->lines()));
+    $this->assertTrue($training->access('update', $alice));
+    $this->assertFalse($training->access('view', $bob));
+    $this->setUpCurrentUser([], ['view own crm_deal', 'view any crm_deal_item']);
+    $lines = $this->container->get('entity_type.manager')->getStorage('crm_deal_item')->getQuery()->accessCheck(TRUE);
+    $this->assertCount(0, $lines->execute(), 'no lines of deals the user may not see');
+    $this->container->get('current_user')->setAccount($bob);
+    $extra = DealItem::create(['name' => 'Extra', 'deal' => $deal->id(), 'unit_price' => 1]);
+    $paths = array_map(static fn ($v) => $v->getPropertyPath(), iterator_to_array($extra->validate()));
+    $this->assertContains('deal', $paths, 'a line of a deal Bob may not edit is refused');
+
+    // Deleting the deal deletes its lines.
+    Deal::load($deal->id())->delete();
+    $this->assertNull(DealItem::load($training->id()));
+  }
+
+  /**
+   * Submits the stage path of a deal with one stage's button.
+   */
+  private function moveToStage(Deal $deal, string $stage): Deal {
+    $form_state = (new FormState())->setValues(['stage_' . $stage => (string) Deal::stages()[$stage]]);
+    $this->container->get('form_builder')->submitForm(StageForm::class, $form_state, Deal::load($deal->id()));
+    return Deal::load($deal->id());
   }
 
 }

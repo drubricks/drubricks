@@ -130,6 +130,7 @@ final class DrubricksCoreHooks {
         'variables' => ['title' => NULL, 'views' => [], 'add' => NULL, 'calendar' => [], 'inspector' => NULL],
       ],
       'drubricks_views_list' => ['variables' => ['view' => NULL, 'options' => [], 'rows' => []]],
+      'drubricks_stage_form' => ['render element' => 'form'],
     ];
   }
 

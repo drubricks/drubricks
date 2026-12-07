@@ -1,0 +1,6 @@
+{# Kit totals: dl.totals > div (dt label, dd amount); div.total = the grand total. #}
+<dl{{ attributes.addClass('totals') }}>
+  {%- for row in rows %}
+  <div{% if row.total %} class="total"{% endif %}><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+  {%- endfor %}
+</dl>

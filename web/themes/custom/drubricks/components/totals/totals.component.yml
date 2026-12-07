@@ -1,0 +1,23 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Totals
+status: stable
+group: Data table & pager
+description: 'Kit totals (dl.totals): the amounts under a table of lines (subtotal, discount, tax …), right-aligned with tabular figures; a row with total: true is the grand total, last and bold.'
+props:
+  type: object
+  required: [rows]
+  properties:
+    rows:
+      type: array
+      title: Rows
+      items:
+        type: object
+        required: [label, value]
+        properties:
+          label: { type: string, title: Label }
+          value: { type: string, title: 'Amount, formatted' }
+          total: { type: boolean, title: Grand total }
+    attributes:
+      type: Drupal\Core\Template\Attribute
+      title: Attributes
+      description: Extra HTML attributes for the root element.

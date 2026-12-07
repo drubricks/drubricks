@@ -1,0 +1,32 @@
+_meta:
+  version: '1.0'
+  entity_type: crm_deal_item
+  uuid: 9ceeaa64-3e5f-4822-a31b-73bdfbfca738
+  depends:
+    e538bb57-b258-5e11-b99c-b67394d77843: user
+    4dc049db-f71d-57f9-9bf8-e9f979104c7c: crm_deal
+default:
+  uid:
+    -
+      entity: e538bb57-b258-5e11-b99c-b67394d77843
+  status:
+    -
+      value: true
+  revision_user:
+    -
+      entity: e538bb57-b258-5e11-b99c-b67394d77843
+  name:
+    -
+      value: 'Integration licences'
+  deal:
+    -
+      entity: 4dc049db-f71d-57f9-9bf8-e9f979104c7c
+  quantity:
+    -
+      value: '1.00'
+  unit_price:
+    -
+      value: '60000.00'
+  discount:
+    -
+      value: '0.00'

@@ -1,0 +1,13 @@
+{# Kit attachment: div.attachment > icon, .attachment-main (name, meta), actions. #}
+{% set type = mime|default('') %}
+{% set kind = type starts with 'image/' ? 'file-image'
+  : (type matches '/spreadsheet|excel|csv/' ? 'file-spreadsheet'
+  : (type matches '/zip|compressed|tar|rar|7z/' ? 'file-archive' : 'doc')) %}
+<div{{ attributes.addClass('attachment') }}>
+  {{ icon('kit', 'i-' ~ kind) }}
+  <span class="attachment-main">
+    {%- if url %}<a class="attachment-name" href="{{ url }}"{% if type %} type="{{ type }}"{% endif %}>{{ name }}</a>{% else %}<span class="attachment-name">{{ name }}</span>{% endif -%}
+    {%- if meta %}<span class="attachment-meta">{{ meta }}</span>{% endif -%}
+  </span>
+  {%- block actions %}{{ actions }}{% endblock -%}
+</div>

@@ -6,6 +6,7 @@ namespace Drupal\drubricks_core\Controller;
 
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -77,15 +78,25 @@ final class ScreenController extends ControllerBase {
   }
 
   /**
-   * Prefills start / end / resource of a new record from a calendar slot.
+   * Prefills a new record from the query string.
    *
-   * The calendar view opens the add form with ?start=…&end=…&resource=…
-   * (local times) after a drag on empty time.
+   * - ?<reference field>=<id>: a part added on its parent's page (a deal's
+   *   line item: ?deal=7). Only fields in the add form (a value the user could
+   *   pick there anyway); the reference is validated on save like any other.
+   * - ?start=…&end=…&resource=…: a calendar slot dragged on empty time (local
+   *   times).
    */
   private function prefill(Request $request, EntityInterface $entity): void {
     $type = $entity->getEntityType();
     if (!$entity instanceof FieldableEntityInterface || !$type->hasHandlerClass('drubricks_screen')) {
       return;
+    }
+    $form = EntityFormDisplay::collectRenderDisplay($entity, 'add');
+    foreach ($entity->getFieldDefinitions() as $name => $definition) {
+      $id = (int) $request->query->get($name, 0);
+      if ($id > 0 && $definition->getType() === 'entity_reference' && $form->getComponent($name) !== NULL) {
+        $entity->set($name, $id);
+      }
     }
     $calendar = $this->entityTypeManager()->getHandler($type->id(), 'drubricks_screen')->calendar();
     if (!$calendar) {

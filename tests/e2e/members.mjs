@@ -44,7 +44,7 @@ await page.keyboard.press('Escape');
 check(await page.locator('.modal').count() === 1, 'Escape closes only the suggestions');
 await page.locator('.modal .reflist-search').fill('');
 
-await page.click('.modal form [type="submit"]:not([data-drubricks-modal-close])');
+await page.click('.modal form .form-actions [type="submit"]:not([data-drubricks-modal-close])');
 await page.waitForSelector('.modal', { state: 'detached', timeout: 10000 }).catch(() => {});
 const details = await page.locator('#drubricks-detail').innerText();
 check(before.every((n) => details.includes(n)), 'saved: the same members as before');

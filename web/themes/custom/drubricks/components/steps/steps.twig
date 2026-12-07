@@ -1,0 +1,9 @@
+{# Kit stage path: ol.steps > li.step.done|current|next; the state is also in words for screen readers. #}
+<ol{{ attributes.addClass('steps').setAttribute('aria-label', label|default('Stage'|t)) }}>
+  {%- for step in steps %}
+  <li class="step {{ step.state }}{{ step.exit ? ' exit' }}"{% if step.color %} style="--c: {{ color(step.color) }}"{% endif %}{% if step.state == 'current' %} aria-current="step"{% endif %} title="{{ step.label }}">
+    {%- block step %}<span>{{ step.label }}</span>{% endblock -%}
+    {%- if step.state == 'done' %}<span class="vh"> {{ '(passed)'|t }}</span>{% elseif step.state == 'current' %}<span class="vh"> {{ '(current)'|t }}</span>{% endif -%}
+  </li>
+  {%- endfor %}
+</ol>

@@ -158,6 +158,18 @@ rule 2). Then, for each module:
      `view label` into `view` and the names disappear.
      For roles that see everything without administering the app (an office, a manager), add a "bypass" permission
      of its own (like core's `bypass node access`) instead of handing them the admin permission.
+   - **Parts of a record** (a deal's line items, an order's lines, an invoice's positions) — follow `DealItem`:
+     1. an entity of its own with a required reference to the parent; the parent's total in its `preSave()` (sum of
+        the parts), the part's `postSave()` / `postDelete()` save the parent, the parent's `postDelete()` deletes
+        its parts;
+     2. access follows the parent (`DealItemAccessControlHandler`: the part's permissions AND the parent's "view" /
+        "update"; the App recipe grants the part's "any" permissions), lists by a `query_<part>_access_alter` that
+        keeps parts of parents the user may see (a subquery with the parent's access tag, so its rules apply), new
+        parts by a constraint (`CrmDealItemDealEditable`);
+     3. its screen handler returns the parent from `parent()`: forms open in modals on the parent (add:
+        `?<reference field>=<id>` prefills it, `ScreenHandler::modalLink()` builds the links) and return to the
+        page they were opened on; the parent's `detail()` lists the parts (`drubricks:data-table`) with
+        `drubricks:totals`, and adds the part's list cache tag.
 3. **Rules / validation** as entity constraints (`src/Plugin/Validation/Constraint/`, see `DealClosedConstraint`)
    registered in the entity attribute `constraints: [...]`. Field-level rules: field settings / constraints.
    Errors appear inline in the form (also in modals) and come back as 422 JSON from API endpoints.
@@ -253,11 +265,16 @@ rule 2). Then, for each module:
      5. kernel test: `AdminViewTestTrait::assertAdminView('<module>', '<entity_type>')` (validates the config).
      Edit / Delete in the view open the app forms with `?destination=` and come back to the view.
 8. **Board view (kanban)**: declare it in the screen handler — `board()` returns the lane field, lanes
-   (`[value => [label, colour token]]`), optional `order`, `sum`, `filter` and `default` (see `DealScreen::board()`,
-   `TaskScreen::board()`), add the link template `drubricks-board` to the entity, and point the sidebar item at
-   `entity.<type>.drubricks_board` when the board is the main view. Moves are saved by the generic endpoint with
-   field access and entity validation (a refused move is reverted with the message). Override `card()` for the card
-   content.
+   (`[value => [label, colour token]]`), optional `order`, `sum`, `filter`, `exits` and `default` (see
+   `DealScreen::board()`, `TaskScreen::board()`), add the link template `drubricks-board` to the entity, and point
+   the sidebar item at `entity.<type>.drubricks_board` when the board is the main view. Moves are saved by the
+   generic endpoint with field access and entity validation (a refused move is reverted with the message). Override
+   `card()` for the card content.
+   - **Stage path** (where a record is in the process, `drubricks:steps`): put `$this->stagePath($entity)` into
+     `detail()` (see `DealScreen`, `TaskScreen`). It follows `board()` — the lanes in order, `exits` (lost,
+     cancelled) set apart at the end — and gives users who may edit the lane field a button per stage (core form
+     `StageForm`: field access and entity validation like a board move; a refused move keeps the stage and says why;
+     the page the move was made on reloads, an open side panel stays).
    - **Calendar view**: same idea — `calendar()` returns the `start` / `end` datetime fields, optional `resource`
      reference (columns of the Resources view), `view`, `hours`, `days` (business days, ISO weekdays, default
      Monday–Friday; e.g. `[1, 2, 3, 4, 5, 6]` with Saturdays), `step`, `default`; link template
@@ -381,8 +398,14 @@ rule 2). Then, for each module:
 - Multi-value references (people, records): use the `drubricks_reference_list` widget (drubricks_core
   `ReferenceListWidget`: chosen records one under another, remove buttons, an "Add…" search with keyboard support;
   validation and access stay core's). Core's legacy AJAX "Add another item" of multi-value fields works inside the
-  modals (checked: the AJAX request posts the modal form, saving goes through the HTMX submit); file /
-  image upload widgets are not checked yet — try them before using them in an app.
+  modals (checked: the AJAX request posts the modal form, saving goes through the HTMX submit); image upload
+  widgets are not checked yet — try them before using them in an app.
+
+- Files of a record (offers, contracts): a `file` field with `uri_scheme: private` (see `Deal::documents`) — core lets
+  only users who may view the record download them. Core's widget (AJAX upload in the modal, several files reordered
+  with tabledrag) and formatter look like the kit (`drubricks:attachment`) with no code; place the field in
+  `detail()` under a `group-title` with `$entity->get('…')->view(<its Manage display component>)`. The local setup
+  scripts set `$settings['file_private_path']` (`../private`); a server needs it in its settings.php.
 
 - Helper methods of a screen handler must not reuse `ScreenHandler`'s public names (`count()`, `title()` …): a fatal
   error appears only when the page loads — run phpstan first.

@@ -23,7 +23,7 @@ final class ProjectManagementHooks {
         'variables' => $common + ['status' => NULL, 'due' => NULL, 'progress' => [], 'stats' => [], 'groups' => []],
       ],
       'pm_task_detail' => [
-        'variables' => $common + ['key' => '', 'status' => NULL, 'priority' => NULL, 'project' => NULL],
+        'variables' => $common + ['key' => '', 'status' => NULL, 'stages' => [], 'priority' => NULL, 'project' => NULL],
       ],
       // Trailing cell of a dashboard row: a due date, overdue said in words.
       'pm_widget_due' => [
