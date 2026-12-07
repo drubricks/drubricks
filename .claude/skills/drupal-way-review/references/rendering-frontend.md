@@ -210,3 +210,13 @@ responses, or icons.
   the document; in Chrome it even comes first), idempotently; bring an element into view by setting `scrollTop` of
   its own scroll container.
 - Core: htmx 4 events (`htmx:before:swap`, `htmx:after:settle`), `core/misc/htmx/htmx-behaviors.js`.
+
+**Plain scalars with `[` `]` `{` `}` in a `*.component.yml` flow mapping (issue #5)**
+- Don't: `range: { type: array, title: Tinted range [from, to], items: { type: string } }` — inside `{ … }` the
+  brackets start a flow sequence. Older symfony/yaml (7.x) mis-parsed it silently (title `Tinted range [from`, the
+  `items` lost); symfony/yaml 8.2 rejects it, so SDC discovery throws `DiscoveryException … contains invalid YAML`
+  and every page of a fresh install is a 500 (the drush install itself still passes). The starter keeps no
+  `composer.lock`, so a new install gets the stricter parser before our CI does.
+- Do: quote any flow-mapping value containing `[ ] { } , : #` (`title: 'Tinted range [from, to]'`, like the
+  `marks` line next to it). `InstallerTest` / `AppRecipesTest` catch it once the strict parser is installed.
+- Core: `Drupal\Component\Serialization\Yaml::decode()` (symfony/yaml only), `YamlDirectoryDiscovery::findAll()`.

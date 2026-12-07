@@ -10,7 +10,7 @@ props:
     month: { type: string, title: Month shown first (YYYY-MM-DD) }
     min: { type: string, title: Earliest day }
     max: { type: string, title: Latest day }
-    range: { type: array, title: Tinted range [from, to], items: { type: string } }
+    range: { type: array, title: 'Tinted range [from, to]', items: { type: string } }
     marks: { type: object, title: 'Dots: { "YYYY-MM-DD": "orange" }' }
     week_start: { type: integer, title: 'First weekday (1 = Monday, 0 = Sunday)', default: 1 }
     label: { type: string, title: Accessible name of the grid }
