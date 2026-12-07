@@ -151,7 +151,19 @@ class DealScreen extends ScreenHandler {
         ],
       ]),
       // Fields added in Manage fields (and others it does not place).
-      '#fields' => $this->displayFields($entity, ['value', 'stage', 'company', 'contact', 'close_date', 'uid']),
+      '#fields' => $this->displayFields($entity, [
+        'value',
+        'stage',
+        'company',
+        'contact',
+        'close_date',
+        'uid',
+        'documents',
+      ]),
+      // With the formatter of Manage display (core's file links, kit attachments).
+      '#documents' => $this->shows($entity, 'documents') && !$entity->get('documents')->isEmpty()
+        ? $entity->get('documents')->view($this->display($entity)->getComponent('documents'))
+        : [],
       '#feed' => $this->timeline([], [$entity]),
       '#cache' => ['max-age' => $this->untilMidnight()],
     ];

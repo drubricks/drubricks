@@ -7,5 +7,6 @@ dependencies:
   - drubricks_core:drubricks_core
   - charts:charts_chartjs
   - drupal:datetime
+  - drupal:file
   - drupal:options
   - drupal:link

@@ -28,6 +28,10 @@ if [[ "$YES" == false ]]; then
 fi
 
 ddev start
+# Private files (attachments of records) outside the web root: settings.php is
+# local (DDEV creates it), so add the path once.
+grep -q "^\$settings\['file_private_path'\]" web/sites/default/settings.php \
+  || echo "\$settings['file_private_path'] = '../private';" >> web/sites/default/settings.php
 ddev composer install --no-interaction
 ddev drush site:install drubricks_installer \
   --account-name=admin --account-pass=admin --site-name="Drubricks" -y \

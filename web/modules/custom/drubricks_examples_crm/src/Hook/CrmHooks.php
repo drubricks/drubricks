@@ -53,6 +53,7 @@ final class CrmHooks {
           'company' => NULL,
           'contact' => NULL,
           'facts' => [],
+          'documents' => [],
         ],
       ],
       // Deals as panel rows (company and contact details).

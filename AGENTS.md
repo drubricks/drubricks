@@ -386,8 +386,14 @@ rule 2). Then, for each module:
 - Multi-value references (people, records): use the `drubricks_reference_list` widget (drubricks_core
   `ReferenceListWidget`: chosen records one under another, remove buttons, an "Add…" search with keyboard support;
   validation and access stay core's). Core's legacy AJAX "Add another item" of multi-value fields works inside the
-  modals (checked: the AJAX request posts the modal form, saving goes through the HTMX submit); file /
-  image upload widgets are not checked yet — try them before using them in an app.
+  modals (checked: the AJAX request posts the modal form, saving goes through the HTMX submit); image upload
+  widgets are not checked yet — try them before using them in an app.
+
+- Files of a record (offers, contracts): a `file` field with `uri_scheme: private` (see `Deal::documents`) — core lets
+  only users who may view the record download them. Core's widget (AJAX upload in the modal, several files reordered
+  with tabledrag) and formatter look like the kit (`drubricks:attachment`) with no code; place the field in
+  `detail()` under a `group-title` with `$entity->get('…')->view(<its Manage display component>)`. The local setup
+  scripts set `$settings['file_private_path']` (`../private`); a server needs it in its settings.php.
 
 - Helper methods of a screen handler must not reuse `ScreenHandler`'s public names (`count()`, `title()` …): a fatal
   error appears only when the page loads — run phpstan first.

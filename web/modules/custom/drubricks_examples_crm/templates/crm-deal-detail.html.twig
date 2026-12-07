@@ -1,7 +1,7 @@
 {#
 /**
  * @file
- * A deal: header (stage pill, company), value, stage path, details,
+ * A deal: header (stage pill, company), value, stage path, details, documents,
  * company and contact cards and a timeline. compact: the side panel.
  */
 #}
@@ -20,6 +20,11 @@
 
   {% include '@drubricks_core/drubricks-facts.html.twig' with {title: 'Details'|t, facts: facts} only %}
   {{ fields }}
+
+  {% if documents %}
+    {{ include('drubricks:group-title', {title: 'Documents'|t}, with_context = false) }}
+    {{ documents }}
+  {% endif %}
 
   {% if company or contact %}
     {{ include('drubricks:group-title', {title: 'Company & contact'|t}, with_context = false) }}

@@ -6,13 +6,16 @@ namespace Drupal\Tests\drubricks_examples_crm\Kernel;
 
 use Drupal\Core\Access\AccessResultReasonInterface;
 use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Render\Element;
 use Drupal\drubricks_core\Form\StageForm;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\drubricks_examples_crm\Entity\Company;
 use Drupal\drubricks_examples_crm\Entity\Contact;
 use Drupal\drubricks_examples_crm\Entity\Deal;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\file\Entity\File;
 use Drupal\Tests\drubricks_core\Traits\AdminViewTestTrait;
 use Drupal\Tests\drubricks_core\Traits\ChartViewTestTrait;
 use Drupal\Tests\drubricks_core\Traits\TableViewTestTrait;
@@ -48,6 +51,7 @@ final class CrmTest extends KernelTestBase {
     'inline_form_errors',
     'options',
     'datetime',
+    'file',
     'link',
     'charts',
     'charts_chartjs',
@@ -58,9 +62,20 @@ final class CrmTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
+  protected function setUpFilesystem(): void {
+    parent::setUpFilesystem();
+    // Deal documents are private files.
+    $this->setSetting('file_private_path', $this->siteDirectory . '/private');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   protected function setUp(): void {
     parent::setUp();
     $this->installEntitySchema('user');
+    $this->installEntitySchema('file');
+    $this->installSchema('file', ['file_usage']);
     foreach (['crm_company', 'crm_contact', 'crm_deal'] as $type) {
       $this->installEntitySchema($type);
     }
@@ -351,6 +366,36 @@ final class CrmTest extends KernelTestBase {
     $this->assertSame('negotiation', $this->moveToStage($deal, 'won')->getStage());
     $deal->set('close_date', '2026-01-31')->save();
     $this->assertSame('won', $this->moveToStage($deal, 'won')->getStage());
+  }
+
+  /**
+   * Documents of a deal are private: only users who may view it download them.
+   */
+  public function testDocumentsFollowDealAccess(): void {
+    $owner = $this->createUser(['view own crm_deal']);
+    $stranger = $this->createUser(['view own crm_deal']);
+    $file_system = $this->container->get('file_system');
+    $directory = 'private://';
+    $file_system->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
+    $file_system->saveData('%PDF-1.4', 'private://offer.pdf');
+    $file = File::create(['uri' => 'private://offer.pdf', 'uid' => $owner->id()]);
+    $file->setPermanent();
+    $file->save();
+    $company = Company::create(['name' => 'Acme']);
+    $company->save();
+    Deal::create([
+      'name' => 'Big one',
+      'company' => $company->id(),
+      'uid' => $owner->id(),
+      'documents' => [$file->id()],
+    ])->save();
+
+    $download = function (AccountInterface $account): array {
+      $this->container->get('current_user')->setAccount($account);
+      return $this->container->get('module_handler')->invokeAll('file_download', ['private://offer.pdf']);
+    };
+    $this->assertNotContains(-1, $download($owner));
+    $this->assertContains(-1, $download($stranger));
   }
 
   /**

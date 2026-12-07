@@ -4,6 +4,7 @@ dependencies:
   module:
     - datetime
     - drubricks_examples_crm
+    - file
     - options
     - user
 id: crm_deal.crm_deal.default
@@ -35,6 +36,14 @@ content:
       link: true
     third_party_settings: {}
     weight: 1
+    region: content
+  documents:
+    type: file_default
+    label: hidden
+    settings:
+      use_description_as_link_text: true
+    third_party_settings: {}
+    weight: 5
     region: content
   stage:
     type: list_default

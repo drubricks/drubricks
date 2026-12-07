@@ -229,11 +229,12 @@ detail:
   title: 'Detail view'
   group: 'Patterns'
   icon: doc
-  keywords: 'detail record header title actions linked minis composer inspector'
-  lead: 'The record page used in the content pane and in the inspector: a header with an avatar or tile, an editable title, a sub line and actions; then groups, linked records as mini cards and a composer.'
-  components: [detail-header, minis, mini, composer]
+  keywords: 'detail record header title actions linked minis composer inspector attachments files documents upload'
+  lead: 'The record page used in the content pane and in the inspector: a header with an avatar or tile, an editable title, a sub line and actions; then groups, linked records as mini cards, attachments and a composer.'
+  components: [detail-header, minis, mini, attachment, composer]
   examples:
     - { title: 'Record header, linked records, composer', file: detail/record, block: true }
+    - { title: 'Attachments — an icon by file type, the name, a meta line, actions. Core''s file fields and the upload widget (several files, reordered with tabledrag) look like this with no extra code: the theme renders core''s file links with it. Live example: CRM → a deal → Edit → Documents', file: detail/attachments, block: true }
     - { title: 'Inspector header label &amp; empty state', file: detail/inspector, block: true, wrap: 'mock h-56 w-80 bg-inspector' }
 menus:
   title: 'Menus & popovers'

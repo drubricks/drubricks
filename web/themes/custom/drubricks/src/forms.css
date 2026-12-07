@@ -64,7 +64,27 @@
   .drubricks-form .field-multiple-table th { text-align: left; font-size: 12px; font-weight: 500; color: var(--label-2); padding: 0 0 5px; }
   .drubricks-form .field-multiple-table td { padding: 4px 0; }
   .drubricks-form .field-add-more-submit { justify-self: start; }
+
+  /* File upload: the browser's picker button as a kit button. */
+  .drubricks-form input[type="file"] { max-width: 100%; font-size: 13px; color: var(--label-2); }
+  .drubricks-form input[type="file"]::file-selector-button {
+    height: 28px; padding: 0 14px; margin-right: 10px; border: 0; border-radius: 7px; cursor: pointer;
+    font: inherit; font-weight: 500; color: var(--label); background: var(--bg-control); box-shadow: var(--control-shadow);
+  }
 }
+
+/* Several files (core's table with tabledrag, templates/file/file-widget-multiple.html.twig): no
+   header row, a row per file — drag handle, kit attachment, Remove. Outside the layers on purpose:
+   core's tabledrag CSS is unlayered. */
+.file-widget table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: -6px; }
+.file-widget thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.file-widget td { padding: 0; vertical-align: middle; }
+.file-widget td:first-child { display: flex; align-items: center; gap: 4px; }
+.file-widget td:first-child > :not(a.tabledrag-handle) { flex: 1; min-width: 0; }
+.file-widget td:last-child { width: 1%; padding-left: 8px; white-space: nowrap; }
+.file-widget .draggable a.tabledrag-handle { float: none; flex: none; height: auto; margin: 0; }
+.file-widget a.tabledrag-handle .handle { width: 22px; height: 28px; margin: 0; padding: 0; background-position: center; }
+.file-widget .tabledrag-toggle-weight-wrapper { font-size: 12px; }
 
 /* Password confirm + strength (core user.js markup). Outside the layers on purpose:
    core's user.module.css is unlayered and may load after this file, so the

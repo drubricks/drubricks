@@ -64,7 +64,7 @@ Rules the components follow:
 | Week calendar | `calendar`* |
 | Board | `board`* |
 | Dashboard | `greeting`, `stats`, `stat`, `panels`, `panel`, `p-row`, `bar-row` |
-| Detail view | `detail-header`, `minis`, `mini`, `composer`; inspector label: `toolbar` with `kind`; inspector empty state: `empty-state` with `icon` |
+| Detail view | `detail-header`, `minis`, `mini`, `attachment`, `composer`; inspector label: `toolbar` with `kind`; inspector empty state: `empty-state` with `icon` |
 | Menus & popovers | `menu-button`*, `context-menu`*, `popover-button`* |
 | Popups & HUD | `modal-button`*, `hud-button`* |
 | Tooltip | `tooltip` (and the `tip` prop of `button`, `icon-button`, `tb-btn`, `pill`, `avatar`) |

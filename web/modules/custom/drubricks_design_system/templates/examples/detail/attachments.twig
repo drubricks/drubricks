@@ -1,0 +1,10 @@
+<div class="max-w-xl">
+  {% include 'drubricks:group-title' with {title: 'Documents'} only %}
+  <ul class="attachments">
+    <li>{% include 'drubricks:attachment' with {name: 'Offer – fleet tracking.pdf', url: '#', mime: 'application/pdf', meta: '182 KB'} only %}</li>
+    <li>{% include 'drubricks:attachment' with {name: 'Price list 2027.xlsx', url: '#', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', meta: '24 KB'} only %}</li>
+    <li>{% embed 'drubricks:attachment' with {name: 'Site photo.jpg', mime: 'image/jpeg', meta: '1.2 MB'} only %}
+      {% block actions %}{% include 'drubricks:button' with {label: 'Remove', size: 'small'} only %}{% endblock %}
+    {% endembed %}</li>
+  </ul>
+</div>

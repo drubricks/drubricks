@@ -174,6 +174,22 @@ class Deal extends DrubricksEntityBase {
       ])
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
+    // Private files: only users who may view the deal can download them (core's
+    // file_download access follows the referencing record).
+    $fields['documents'] = BaseFieldDefinition::create('file')
+      ->setRevisionable(TRUE)
+      ->setLabel(new TranslatableMarkup('Documents'))
+      ->setDescription(new TranslatableMarkup('Offers, contracts and other files of the deal.'))
+      ->setCardinality(BaseFieldDefinition::CARDINALITY_UNLIMITED)
+      ->setSettings([
+        'file_extensions' => 'pdf odt ods doc docx xls xlsx csv txt png jpg jpeg',
+        'file_directory' => 'crm/deals',
+        'uri_scheme' => 'private',
+      ])
+      ->setDisplayOptions('form', ['type' => 'file_generic', 'weight' => 5])
+      ->setDisplayOptions('view', ['type' => 'file_default', 'label' => 'hidden', 'weight' => 5])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
     return $fields;
   }
 

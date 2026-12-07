@@ -7,6 +7,9 @@
 # scripts/start-own-project.sh drops this line so the project commits its lock.
 /composer.lock
 
+# Private files of the local site ($settings['file_private_path'])
+/private/
+
 # Composer-managed code
 /vendor/
 /web/core/
