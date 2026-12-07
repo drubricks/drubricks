@@ -14,6 +14,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\drubricks_examples_crm\Entity\Company;
 use Drupal\drubricks_examples_crm\Entity\Contact;
 use Drupal\drubricks_examples_crm\Entity\Deal;
+use Drupal\drubricks_examples_crm\Entity\DealItem;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\file\Entity\File;
 use Drupal\Tests\drubricks_core\Traits\AdminViewTestTrait;
@@ -76,7 +77,7 @@ final class CrmTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('file');
     $this->installSchema('file', ['file_usage']);
-    foreach (['crm_company', 'crm_contact', 'crm_deal'] as $type) {
+    foreach (['crm_company', 'crm_contact', 'crm_deal', 'crm_deal_item'] as $type) {
       $this->installEntitySchema($type);
     }
     $this->createUser();
@@ -396,6 +397,58 @@ final class CrmTest extends KernelTestBase {
     };
     $this->assertNotContains(-1, $download($owner));
     $this->assertContains(-1, $download($stranger));
+  }
+
+  /**
+   * A deal with line items is worth their sum; lines follow the deal's access.
+   */
+  public function testLineItems(): void {
+    $company = Company::create(['name' => 'Acme']);
+    $company->save();
+    // Both may work with line items; the deal decides whose they are.
+    $permissions = [
+      'view own crm_deal',
+      'edit own crm_deal',
+      'view any crm_deal_item',
+      'create crm_deal_item',
+      'edit any crm_deal_item',
+    ];
+    $alice = $this->createUser($permissions);
+    $bob = $this->createUser($permissions);
+    $deal = Deal::create(['name' => 'Big one', 'company' => $company->id(), 'uid' => $alice->id(), 'value' => 5]);
+    $deal->save();
+
+    $licences = DealItem::create([
+      'name' => 'Licences',
+      'deal' => $deal->id(),
+      'quantity' => 10,
+      'unit_price' => 400,
+      'discount' => 10,
+    ]);
+    $licences->save();
+    DealItem::create(['name' => 'Training', 'deal' => $deal->id(), 'quantity' => 2, 'unit_price' => 750])->save();
+    // 10 × 400 − 10 % + 2 × 750.
+    $this->assertEquals(5100, Deal::load($deal->id())->get('value')->value);
+    $licences->set('quantity', 5)->save();
+    $this->assertEquals(3300, Deal::load($deal->id())->get('value')->value);
+    $licences->delete();
+    $this->assertEquals(1500, Deal::load($deal->id())->get('value')->value);
+
+    // Only Alice, who may edit the deal, sees and changes its lines.
+    $training = DealItem::load(array_key_last(Deal::load($deal->id())->lines()));
+    $this->assertTrue($training->access('update', $alice));
+    $this->assertFalse($training->access('view', $bob));
+    $this->setUpCurrentUser([], ['view own crm_deal', 'view any crm_deal_item']);
+    $lines = $this->container->get('entity_type.manager')->getStorage('crm_deal_item')->getQuery()->accessCheck(TRUE);
+    $this->assertCount(0, $lines->execute(), 'no lines of deals the user may not see');
+    $this->container->get('current_user')->setAccount($bob);
+    $extra = DealItem::create(['name' => 'Extra', 'deal' => $deal->id(), 'unit_price' => 1]);
+    $paths = array_map(static fn ($v) => $v->getPropertyPath(), iterator_to_array($extra->validate()));
+    $this->assertContains('deal', $paths, 'a line of a deal Bob may not edit is refused');
+
+    // Deleting the deal deletes its lines.
+    Deal::load($deal->id())->delete();
+    $this->assertNull(DealItem::load($training->id()));
   }
 
   /**

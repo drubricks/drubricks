@@ -56,7 +56,7 @@ Rules the components follow:
 | Grouped lists | `group`, `group-row`, `group-title` |
 | Avatars, tags & badges | `avatar`, `avatar-stack`, `badge`, `tag`, `pill`, `tile`, `priority`, `points`, `progress`, `steps`, `empty-line` |
 | Tabs | `tabs`, `tab-panel` |
-| Data table & pager | `data-table`*, `pager` |
+| Data table & pager | `data-table`*, `totals`, `pager` |
 | Alerts | `alert`* |
 | Skeleton & spinner | `spinner`, `skeleton` |
 | Comments & feed | `thread`, `comment`, `feed`, `feed-item` |

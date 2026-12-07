@@ -546,6 +546,24 @@ class ScreenHandler implements EntityHandlerInterface {
   }
 
   /**
+   * Props 'url' + 'attributes' of a link that opens a form in a modal.
+   *
+   * Edit / delete a record, add a part of it (ScreenHandler::parent()) — the
+   * form comes back to the page it was opened on.
+   *
+   * @return array{url?: string, attributes?: \Drupal\Core\Template\Attribute}
+   *   Empty when the user may not open the form.
+   */
+  protected function modalLink(Url $url, string $title): array {
+    if (!$url->access($this->currentUser)) {
+      return [];
+    }
+    $link = ['#attributes' => []];
+    Swap::modal($link, $url, $title);
+    return ['url' => $url->toString(), 'attributes' => new Attribute($link['#attributes'])];
+  }
+
+  /**
    * Cache metadata of what the screen shows for these records.
    *
    * The records and the records they reference (a contact's company, a
@@ -585,6 +603,17 @@ class ScreenHandler implements EntityHandlerInterface {
    */
   protected function referenceLabel(ContentEntityInterface $entity, string $field): string {
     return (string) $this->referenced($entity, $field)?->label();
+  }
+
+  /**
+   * The record this one is a part of (a deal's line item → the deal), or NULL.
+   *
+   * A part is added, edited and deleted in a modal on its parent's page (add
+   * form: ?<reference field>=<parent id>); the forms return to the page they
+   * were opened on, or to the parent.
+   */
+  public function parent(EntityInterface $entity): ?EntityInterface {
+    return NULL;
   }
 
   /**

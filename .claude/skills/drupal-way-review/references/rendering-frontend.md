@@ -220,3 +220,13 @@ responses, or icons.
 - Do: quote any flow-mapping value containing `[ ] { } , : #` (`title: 'Tinted range [from, to]'`, like the
   `marks` line next to it). `InstallerTest` / `AppRecipesTest` catch it once the strict parser is installed.
 - Core: `Drupal\Component\Serialization\Yaml::decode()` (symfony/yaml only), `YamlDirectoryDiscovery::findAll()`.
+
+**Core's file widget and links in the kit look (deal documents)**
+- Don't: replace the managed_file widget or its tabledrag table with markup of our own; don't name the kit class
+  `.file` — core's `file_link` already puts `.file` (and `.file--<type>`) on the link.
+- Do: theme templates over core's — `file-link.html.twig` → `drubricks:attachment` (icon from the MIME type in the
+  component), `field--file.html.twig` → `ul.attachments`, `file-widget-multiple.html.twig` only adds a wrapper;
+  `src/forms.css` styles the picker (`::file-selector-button`) and the table. Core's tabledrag CSS is unlayered, so
+  rules over it go outside the cascade layers, one class more specific. Uploads (core AJAX) work in the modals.
+- Core: `file/src/Hook/FileThemeHooks.php` (`preprocessFileLink()`, `preprocessFileWidgetMultiple()`),
+  `core/misc/components/tabledrag.module.css`.

@@ -6,6 +6,7 @@ namespace Drupal\drubricks_examples_crm\Screen;
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
+use Drupal\Core\Url;
 use Drupal\drubricks_core\Entity\ColorTokens;
 use Drupal\drubricks_core\Screen\ScreenHandler;
 use Drupal\drubricks_examples_crm\Entity\Company;
@@ -164,9 +165,58 @@ class DealScreen extends ScreenHandler {
       '#documents' => $this->shows($entity, 'documents') && !$entity->get('documents')->isEmpty()
         ? $entity->get('documents')->view($this->display($entity)->getComponent('documents'))
         : [],
+      '#lines' => $this->lineItems($entity),
       '#feed' => $this->timeline([], [$entity]),
-      '#cache' => ['max-age' => $this->untilMidnight()],
+      '#cache' => ['max-age' => $this->untilMidnight(), 'tags' => ['crm_deal_item_list']],
     ];
+  }
+
+  /**
+   * The deal's line items, their totals and the "add" link, or NULL.
+   *
+   * @return array{rows: list<array<string, mixed>>, totals: list<array{label: string, value: string, total?: bool}>, add: array}|null
+   *   NULL when the user sees no line and may not add one.
+   */
+  private function lineItems(Deal $deal): ?array {
+    $rows = [];
+    $subtotal = 0.0;
+    $total = 0.0;
+    foreach ($deal->lines() as $line) {
+      if (!$line->access('view')) {
+        continue;
+      }
+      $subtotal += $line->subtotal();
+      $total += $line->total();
+      $discount = (float) $line->get('discount')->value;
+      $rows[] = [
+        'name' => (string) $line->label(),
+        'quantity' => self::decimal((float) $line->get('quantity')->value),
+        'price' => self::money((float) $line->get('unit_price')->value),
+        'discount' => $discount > 0 ? self::decimal($discount) . ' %' : '',
+        'total' => self::money($line->total()),
+        'edit' => $line->access('update') ? $this->modalLink($line->toUrl('edit-form'), (string) $this->t('Edit @label', ['@label' => $line->label()])) : [],
+        'delete' => $line->access('delete') ? $this->modalLink($line->toUrl('delete-form'), (string) $this->t('Delete @label?', ['@label' => $line->label()])) : [],
+      ];
+    }
+    $add = $deal->access('update')
+      ? $this->modalLink(Url::fromRoute('entity.crm_deal_item.add_form', [], ['query' => ['deal' => $deal->id()]]), (string) $this->t('New line item'))
+      : [];
+    if (!$rows && !$add) {
+      return NULL;
+    }
+    $totals = [['label' => (string) $this->t('Subtotal'), 'value' => self::money($subtotal)]];
+    if ($subtotal - $total > 0.005) {
+      $totals[] = ['label' => (string) $this->t('Discounts'), 'value' => '−' . self::money($subtotal - $total)];
+    }
+    $totals[] = ['label' => (string) $this->t('Total'), 'value' => self::money($total), 'total' => TRUE];
+    return ['rows' => $rows, 'totals' => $rows ? $totals : [], 'add' => $add];
+  }
+
+  /**
+   * A quantity or a percentage without trailing zeros (2.5, 10).
+   */
+  private static function decimal(float $value): string {
+    return rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
   }
 
 }

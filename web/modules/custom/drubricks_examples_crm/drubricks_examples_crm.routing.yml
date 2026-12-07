@@ -10,6 +10,16 @@ entity.crm_deal.settings:
     _permission: 'administer crm'
   options:
     _admin_route: TRUE
+entity.crm_deal_item.settings:
+  path: '/admin/app/structure/crm/deal-items'
+  defaults:
+    _controller: '\Drupal\drubricks_core\Controller\EntitySettingsController::page'
+    _title_callback: '\Drupal\drubricks_core\Controller\EntitySettingsController::title'
+    entity_type_id: crm_deal_item
+  requirements:
+    _permission: 'administer crm'
+  options:
+    _admin_route: TRUE
 entity.crm_contact.settings:
   path: '/admin/app/structure/crm/contacts'
   defaults:

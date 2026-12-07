@@ -1,0 +1,14 @@
+<div class="max-w-xl">
+  {% include 'drubricks:data-table' with {compact: true,
+    columns: [{label: 'Product or service'}, {label: 'Qty', num: true}, {label: 'Unit price', num: true}, {label: 'Discount', num: true}, {label: 'Amount', num: true}],
+    rows: [
+      {cells: ['Scheduling licences', 20, '2 500', '10 %', '45 000']},
+      {cells: ['Onboarding workshop', 2, '3 500', '', '7 000']},
+    ],
+  } only %}
+  {% include 'drubricks:totals' with {rows: [
+    {label: 'Subtotal', value: '57 000'},
+    {label: 'Discounts', value: '−5 000'},
+    {label: 'Total', value: '52 000', total: true},
+  ]} only %}
+</div>

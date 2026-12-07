@@ -6,6 +6,7 @@ namespace Drupal\drubricks_examples_crm\Entity;
 
 use Drupal\Core\Entity\Attribute\ContentEntityType;
 use Drupal\Core\Entity\EntityListBuilder;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -205,6 +206,49 @@ class Deal extends DrubricksEntityBase {
    */
   public function isClosed(): bool {
     return in_array($this->getStage(), ['won', 'lost'], TRUE);
+  }
+
+  /**
+   * The deal's line items, in the order they were added.
+   *
+   * @return \Drupal\drubricks_examples_crm\Entity\DealItem[]
+   *   The lines (all of them: the deal's value counts every line).
+   */
+  public function lines(): array {
+    if ($this->isNew()) {
+      return [];
+    }
+    $ids = $this->entityTypeManager()->getStorage('crm_deal_item')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('deal', $this->id())
+      ->sort('id')
+      ->execute();
+    return DealItem::loadMultiple($ids);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preSave(EntityStorageInterface $storage): void {
+    // With line items the value is their sum (DealItem saves the deal).
+    $lines = $this->lines();
+    if ($lines) {
+      $this->set('value', array_sum(array_map(static fn (DealItem $line) => $line->total(), $lines)));
+    }
+    parent::preSave($storage);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function postDelete(EntityStorageInterface $storage, array $entities): void {
+    parent::postDelete($storage, $entities);
+    // Line items are parts of their deal.
+    foreach ($entities as $deal) {
+      if ($deal instanceof self && ($lines = $deal->lines())) {
+        \Drupal::entityTypeManager()->getStorage('crm_deal_item')->delete($lines);
+      }
+    }
   }
 
 }

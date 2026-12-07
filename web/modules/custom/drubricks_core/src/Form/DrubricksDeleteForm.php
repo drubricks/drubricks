@@ -60,7 +60,14 @@ class DrubricksDeleteForm extends ContentEntityDeleteForm {
     $type = $entity->getEntityType();
     if ($type->hasHandlerClass('drubricks_screen')) {
       $handler = $this->entityTypeManager->getHandler($type->id(), 'drubricks_screen');
-      $collection = ScreenViews::cameFrom($this->getRequest(), $type, $handler, ['open' => NULL]) ?? $collection;
+      if ($parent = $handler->parent($entity)) {
+        // A part of another record: back to the page it was deleted on.
+        $page = HtmxResponses::currentPage($this->getRequest());
+        $collection = $page !== NULL ? Url::fromUserInput($page) : $parent->toUrl();
+      }
+      else {
+        $collection = ScreenViews::cameFrom($this->getRequest(), $type, $handler, ['open' => NULL]) ?? $collection;
+      }
     }
     // drubricks_core logs every delete (hook_entity_delete).
     $entity->delete();

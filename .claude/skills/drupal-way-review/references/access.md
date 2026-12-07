@@ -89,3 +89,19 @@ references, routes, or record-level rules. Cache metadata of access results: see
   types in `hook_views_data_alter` (+ config schema `views.field.<plugin>: type: views.field.bulk_form`). Rows
   without an allowed action get no checkbox, actions allowed nowhere leave the list, a read-only user gets no column
   and no bar (`DrubricksBulkForm`). Kernel test per user (`TableViewTestTrait::bulkFormAsCurrentUser()`).
+
+**Parts of a record follow the parent's access (deal line items)**
+- Don't: give a part (a line that changes the deal's value) only its own own / any permissions — a user who may not
+  edit the deal then changes its value through a line; don't filter the parts' lists by hand in the screen.
+- Do: the part's handler ANDs its permissions with the parent's access ("view" → parent "view", "update" / "delete"
+  → parent "update", the parent as cache dependency); new parts by an entity constraint (the user may update the
+  parent); lists by `query_<part>_access_alter` with `IN` a subquery on the parent carrying the parent's access tag
+  and metadata — call `preExecute()` on it, core runs alters only when a query executes, not for a subquery in a
+  condition. The parent's rules (own / any, a site's own alters) then apply to the parts unchanged; add the
+  parent's list tag to the part's `list_cache_tags`. `DealItemAccessControlHandler`, `DealItemAccessHooks`,
+  `CrmDealItemDealEditable`.
+- Core: `comment/src/CommentAccessControlHandler.php` (access through the commented entity),
+  `Database/Query/Select::preExecute()`.
+- Watch: a prefill from the query string (`?deal=7` on the add form) must not set fields the user cannot choose —
+  `ScreenController::prefill()` takes only reference fields in the add form display (not `uid`, not revision
+  fields); the reference is still validated on save.

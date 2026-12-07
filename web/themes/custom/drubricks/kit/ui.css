@@ -25,7 +25,7 @@
                 .field .form .input-group .checkbox .radio .switch .seg .chip .check .kbd
      display    .avatar(.sm .xs .xl) .avatar-stack .badge .pill .tag .tile .progress .steps .spinner .skeleton
                 .alert(.info .success .warning .danger .neutral) .tooltip .empty-state .empty-line
-     lists      .row … .group/.group-row .data-table(-wrap) .pager .tabs/.tab/.tab-count
+     lists      .row … .group/.group-row .data-table(-wrap) .totals .pager .tabs/.tab/.tab-count
                 .thread/.cmt … .feed/.feed-item … .cal-grid/.cal-day .date-picker/.dp-head
                 .calendar/.cal-scroll/.cal-hd/.cal-col/.cal-event … (UI.calendar: week / day / resources / agenda)
      layout     .detail/.d-head … .dash/.stats/.panels/.panel/.p-row .minis/.mini .attachments/.attachment .board/.lane/.board-card
@@ -1070,6 +1070,15 @@ button.stat:hover, a.stat:hover { box-shadow: inset 0 0 0 1px var(--accent-ring)
   font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--label-2); background: var(--hover);
 }
 .tab.active .tab-count, .tab[aria-selected="true"] .tab-count { color: var(--accent); background: var(--accent-soft); }
+
+/* Totals — <dl class="totals"><div><dt>Subtotal</dt><dd>1 200</dd></div>…<div class="total">…</div></dl>:
+   the amounts under a table of lines, right-aligned with tabular figures; the grand total last and bold */
+.totals { display: grid; gap: 2px; width: min(320px, 100%); margin: 8px 0 12px auto; font-size: 13px; }
+.totals > div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 12px; }
+.totals dt { color: var(--label-2); }
+.totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.totals > .total { margin-top: 4px; padding-top: 8px; border-top: .5px solid var(--sep); font-size: 15px; font-weight: 700; }
+.totals > .total dt { color: var(--label); }
 
 /* ---------- Data table — <div class="data-table-wrap"><table class="data-table">…</table></div> */
 .data-table-wrap { overflow: auto; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 .5px var(--sep); }

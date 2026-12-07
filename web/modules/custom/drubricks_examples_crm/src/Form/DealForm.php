@@ -7,6 +7,7 @@ namespace Drupal\drubricks_examples_crm\Form;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Htmx\Htmx;
 use Drupal\drubricks_core\Form\DrubricksEntityForm;
+use Drupal\drubricks_examples_crm\Entity\Deal;
 
 /**
  * Deal form: the Contact list depends on the chosen Company.
@@ -24,6 +25,12 @@ final class DealForm extends DrubricksEntityForm {
    */
   public function form(array $form, FormStateInterface $form_state): array {
     $form = parent::form($form, $form_state);
+    // With line items the value is their sum (Deal::preSave()).
+    $deal = $this->entity;
+    if ($deal instanceof Deal && isset($form['value']['widget'][0]['value']) && $deal->lines()) {
+      $form['value']['widget'][0]['value']['#disabled'] = TRUE;
+      $form['value']['widget'][0]['value']['#description'] = $this->t('The sum of the line items.');
+    }
     if (!isset($form['company']['widget'], $form['contact']['widget'])) {
       return $form;
     }

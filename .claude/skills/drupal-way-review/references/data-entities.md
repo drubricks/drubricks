@@ -63,3 +63,11 @@ for any change to an entity type, its fields, form / view displays, constraints,
   `views/src/Plugin/views/query/DateSqlInterface.php`.
 - Watch: core's list filter (`ManyToOne`) with operator `not` on a base field of the entity table fails
   (`ManyToOneHelper::ensureMyTable()`); use `or` with the allowed values.
+
+**A total kept from its parts (deal value = sum of its line items)**
+- Don't: sum the lines in the screen only (board sums, the table view, charts, the API would show the stale field),
+  or keep the value editable next to its lines.
+- Do: the parent computes the field in `preSave()` from its parts; the part's `postSave()` / `postDelete()` save
+  the parent (a new revision of it), the parent's `postDelete()` deletes its parts; the form disables the field
+  while there are parts. Everything that reads the field (Views, board sums, charts) stays right.
+- Core: `comment/src/CommentStatistics.php` (parent kept in step from its comments), `EntityBase::getOriginal()`.

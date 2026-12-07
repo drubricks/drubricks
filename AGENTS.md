@@ -158,6 +158,18 @@ rule 2). Then, for each module:
      `view label` into `view` and the names disappear.
      For roles that see everything without administering the app (an office, a manager), add a "bypass" permission
      of its own (like core's `bypass node access`) instead of handing them the admin permission.
+   - **Parts of a record** (a deal's line items, an order's lines, an invoice's positions) — follow `DealItem`:
+     1. an entity of its own with a required reference to the parent; the parent's total in its `preSave()` (sum of
+        the parts), the part's `postSave()` / `postDelete()` save the parent, the parent's `postDelete()` deletes
+        its parts;
+     2. access follows the parent (`DealItemAccessControlHandler`: the part's permissions AND the parent's "view" /
+        "update"; the App recipe grants the part's "any" permissions), lists by a `query_<part>_access_alter` that
+        keeps parts of parents the user may see (a subquery with the parent's access tag, so its rules apply), new
+        parts by a constraint (`CrmDealItemDealEditable`);
+     3. its screen handler returns the parent from `parent()`: forms open in modals on the parent (add:
+        `?<reference field>=<id>` prefills it, `ScreenHandler::modalLink()` builds the links) and return to the
+        page they were opened on; the parent's `detail()` lists the parts (`drubricks:data-table`) with
+        `drubricks:totals`, and adds the part's list cache tag.
 3. **Rules / validation** as entity constraints (`src/Plugin/Validation/Constraint/`, see `DealClosedConstraint`)
    registered in the entity attribute `constraints: [...]`. Field-level rules: field settings / constraints.
    Errors appear inline in the form (also in modals) and come back as 422 JSON from API endpoints.

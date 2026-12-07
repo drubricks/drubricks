@@ -1,0 +1,32 @@
+_meta:
+  version: '1.0'
+  entity_type: crm_deal_item
+  uuid: f7d559a0-1ec9-4291-97ee-a5f2c768e14b
+  depends:
+    e538bb57-b258-5e11-b99c-b67394d77843: user
+    46ee4f86-81a6-520c-9a60-9fd453980026: crm_deal
+default:
+  uid:
+    -
+      entity: e538bb57-b258-5e11-b99c-b67394d77843
+  status:
+    -
+      value: true
+  revision_user:
+    -
+      entity: e538bb57-b258-5e11-b99c-b67394d77843
+  name:
+    -
+      value: 'Vehicle trackers'
+  deal:
+    -
+      entity: 46ee4f86-81a6-520c-9a60-9fd453980026
+  quantity:
+    -
+      value: '120.00'
+  unit_price:
+    -
+      value: '300.00'
+  discount:
+    -
+      value: '0.00'

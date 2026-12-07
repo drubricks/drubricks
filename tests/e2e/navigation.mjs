@@ -43,7 +43,7 @@ await page.click('#drubricks-detail [data-action-key="edit"]');
 await page.waitForSelector('.modal form#drubricks-entity-form, [role="dialog"] form#drubricks-entity-form');
 await page.selectOption('form#drubricks-entity-form select[name="stage"]', 'won');
 await page.fill('form#drubricks-entity-form input[name="close_date[0][value][date]"]', '');
-await page.click('form#drubricks-entity-form [type="submit"]:not([data-drubricks-modal-close])');
+await page.click('form#drubricks-entity-form .form-actions [type="submit"]:not([data-drubricks-modal-close])');
 await page.waitForSelector('form#drubricks-entity-form .form-item--error-message, form#drubricks-entity-form [aria-invalid="true"]', { timeout: 10000 }).catch(() => {});
 await settled(page);
 check(/needs a close date/.test(await page.locator('form#drubricks-entity-form').innerText()), 'constraint error shown in the form');
@@ -51,7 +51,7 @@ check(await noReload(page), 'no full load after an invalid submit');
 
 await page.fill('form#drubricks-entity-form input[name="close_date[0][value][date]"]', '2026-12-20');
 await page.fill('form#drubricks-entity-form input[name="value[0][value]"]', '51000');
-await page.click('form#drubricks-entity-form [type="submit"]:not([data-drubricks-modal-close])');
+await page.click('form#drubricks-entity-form .form-actions [type="submit"]:not([data-drubricks-modal-close])');
 await page.waitForSelector('form#drubricks-entity-form', { state: 'detached', timeout: 10000 }).catch(() => {});
 await settled(page);
 check(await page.locator('form#drubricks-entity-form').count() === 0, 'modal closed after save');
