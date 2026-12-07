@@ -253,11 +253,16 @@ rule 2). Then, for each module:
      5. kernel test: `AdminViewTestTrait::assertAdminView('<module>', '<entity_type>')` (validates the config).
      Edit / Delete in the view open the app forms with `?destination=` and come back to the view.
 8. **Board view (kanban)**: declare it in the screen handler — `board()` returns the lane field, lanes
-   (`[value => [label, colour token]]`), optional `order`, `sum`, `filter` and `default` (see `DealScreen::board()`,
-   `TaskScreen::board()`), add the link template `drubricks-board` to the entity, and point the sidebar item at
-   `entity.<type>.drubricks_board` when the board is the main view. Moves are saved by the generic endpoint with
-   field access and entity validation (a refused move is reverted with the message). Override `card()` for the card
-   content.
+   (`[value => [label, colour token]]`), optional `order`, `sum`, `filter`, `exits` and `default` (see
+   `DealScreen::board()`, `TaskScreen::board()`), add the link template `drubricks-board` to the entity, and point
+   the sidebar item at `entity.<type>.drubricks_board` when the board is the main view. Moves are saved by the
+   generic endpoint with field access and entity validation (a refused move is reverted with the message). Override
+   `card()` for the card content.
+   - **Stage path** (where a record is in the process, `drubricks:steps`): put `$this->stagePath($entity)` into
+     `detail()` (see `DealScreen`, `TaskScreen`). It follows `board()` — the lanes in order, `exits` (lost,
+     cancelled) set apart at the end — and gives users who may edit the lane field a button per stage (core form
+     `StageForm`: field access and entity validation like a board move; a refused move keeps the stage and says why;
+     the page the move was made on reloads, an open side panel stays).
    - **Calendar view**: same idea — `calendar()` returns the `start` / `end` datetime fields, optional `resource`
      reference (columns of the Resources view), `view`, `hours`, `days` (business days, ISO weekdays, default
      Monday–Friday; e.g. `[1, 2, 3, 4, 5, 6]` with Saturdays), `step`, `default`; link template

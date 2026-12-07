@@ -108,15 +108,16 @@ data:
   title: 'Avatars, tags & badges'
   group: 'Components'
   icon: person
-  keywords: 'avatars stack tags badges pills tiles priority points progress mark text helpers'
+  keywords: 'avatars stack tags badges pills tiles priority points progress stages steps path mark text helpers'
   lead: 'Small data-display pieces. Colours are token names (<code>teal</code>, <code>red</code> …), rendered as <code>var(--teal)</code> — never hex values.'
-  components: [avatar, avatar-stack, badge, tag, priority, points, pill, tile, progress, empty-line]
+  components: [avatar, avatar-stack, badge, tag, priority, points, pill, tile, progress, steps, empty-line]
   examples:
     - { title: 'Avatars — initials from <code>name</code>, sizes xs · sm · md · xl, <code>accent</code>', file: data/avatars }
     - { title: 'Avatar stack — overlapping, “+N” for the rest (<code>max</code>)', file: data/avatar-stack }
     - { title: 'Tags, priority, story points, highlight', file: data/tags }
     - { title: 'Status pills &amp; letter tiles — colour from a token', file: data/pills }
     - { title: 'Progress bar &amp; text helpers — <code>.dim</code>, <code>.link</code>, <code>.overdue</code>, empty line', file: data/progress, block: true }
+    - { title: 'Stage path — the stages of a process, an <code>exit</code> stage set apart. On a record: <code>ScreenHandler::stagePath()</code> builds it from the board, with a button per stage for users who may move the record', file: data/steps, block: true }
 tabs:
   title: 'Tabs'
   group: 'Components'

@@ -52,6 +52,7 @@ class DealScreen extends ScreenHandler {
       'field' => 'stage',
       'lanes' => $lanes,
       'sum' => 'value',
+      'exits' => ['lost'],
       'default' => TRUE,
     ];
   }
@@ -112,25 +113,6 @@ class DealScreen extends ScreenHandler {
     $show_value = $this->shows($entity, 'value');
     $show_stage = $this->shows($entity, 'stage');
     $owner = $entity->getOwnerId() ? $entity->getOwner() : NULL;
-    // Stage progress: the path to "won"; a lost deal marks where it stopped.
-    $path = array_diff_key(Deal::stages(), ['lost' => 1]);
-    $position = array_search($stage === 'lost' ? 'won' : $stage, array_keys($path), TRUE);
-    $steps = [];
-    foreach (array_keys($path) as $i => $key) {
-      $steps[] = [
-        'label' => (string) $path[$key],
-        'color' => Deal::STAGE_COLORS[$key],
-        'state' => match (TRUE) {
-          $stage === 'lost' => 'past',
-          $i < $position => 'past',
-          $i === $position => 'current',
-          default => 'next',
-        },
-      ];
-    }
-    if ($stage === 'lost') {
-      $steps[] = ['label' => (string) Deal::stages()['lost'], 'color' => 'red', 'state' => 'current'];
-    }
     $late = $close && !$entity->isClosed() && $this->isPast($close);
     return [
       '#theme' => 'crm_deal_detail',
@@ -141,7 +123,7 @@ class DealScreen extends ScreenHandler {
         'label' => (string) (Deal::stages()[$stage] ?? $stage),
         'color' => Deal::STAGE_COLORS[$stage] ?? 'gray',
       ] : NULL,
-      '#stages' => $show_stage ? $steps : [],
+      '#stages' => $show_stage ? $this->stagePath($entity) : [],
       '#company' => $this->miniItem($company, implode(' · ', array_filter([
         (string) $company?->get('industry')->value,
         (string) $company?->get('city')->value,

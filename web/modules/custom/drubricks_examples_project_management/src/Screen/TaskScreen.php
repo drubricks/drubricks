@@ -179,6 +179,7 @@ class TaskScreen extends ScreenHandler {
       '#title' => (string) $entity->label(),
       '#key' => 'T-' . $entity->id(),
       '#status' => $this->shows($entity, 'state') ? $status : NULL,
+      '#stages' => $this->shows($entity, 'state') ? $this->stagePath($entity) : [],
       '#priority' => $show_priority && isset(Task::PRIORITY_ICONS[$priority]) ? [
         'level' => $priority,
         'label' => $priority_label,

@@ -54,7 +54,7 @@ Rules the components follow:
 | Forms | `form-layout`, `form-row`, `form-item`, `field`, `select`, `textarea`, `checkbox`, `radio`, `fieldset`, `password`* (+ strength meter) |
 | List rows | `row`, `list-section`, `empty-state` |
 | Grouped lists | `group`, `group-row`, `group-title` |
-| Avatars, tags & badges | `avatar`, `avatar-stack`, `badge`, `tag`, `pill`, `tile`, `priority`, `points`, `progress`, `empty-line` |
+| Avatars, tags & badges | `avatar`, `avatar-stack`, `badge`, `tag`, `pill`, `tile`, `priority`, `points`, `progress`, `steps`, `empty-line` |
 | Tabs | `tabs`, `tab-panel` |
 | Data table & pager | `data-table`*, `pager` |
 | Alerts | `alert`* |

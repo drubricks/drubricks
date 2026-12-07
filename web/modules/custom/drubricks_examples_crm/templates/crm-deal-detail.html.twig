@@ -1,7 +1,7 @@
 {#
 /**
  * @file
- * A deal: header (stage pill, company), value, stage progress, details,
+ * A deal: header (stage pill, company), value, stage path, details,
  * company and contact cards and a timeline. compact: the side panel.
  */
 #}
@@ -16,17 +16,7 @@
     <span class="dim text-sm">{{ 'deal value'|t }}</span>
   </div>
   {% endif %}
-  {% if stages %}
-  <ol class="flex gap-[3px] mb-2" aria-label="{{ 'Stage'|t }}">
-    {% for step in stages %}
-      <li class="flex-1 min-w-0 grid place-items-center px-0.5 {{ compact ? 'h-[26px] text-[10.5px]' : 'h-[30px] text-xs' }} font-semibold truncate first:rounded-l-lg last:rounded-r-lg
-        {{- step.state == 'current' ? ' bg-[var(--c)] text-on-accent' : (step.state == 'past' ? ' bg-[color-mix(in_srgb,var(--c)_18%,var(--bg-raised))] text-[color-mix(in_srgb,var(--c)_55%,var(--label))]' : ' bg-raised text-ink-2 shadow-[inset_0_0_0_.5px_var(--sep)]') }}"
-        style="--c: {{ color(step.color) }}"{% if step.state == 'current' %} aria-current="step"{% endif %} title="{{ step.label }}">
-        <span class="truncate max-w-full">{{ step.label }}</span>{% if step.state == 'past' %}<span class="vh"> {{ '(passed)'|t }}</span>{% elseif step.state == 'current' %}<span class="vh"> {{ '(current)'|t }}</span>{% endif %}
-      </li>
-    {% endfor %}
-  </ol>
-  {% endif %}
+  {{ stages }}
 
   {% include '@drubricks_core/drubricks-facts.html.twig' with {title: 'Details'|t, facts: facts} only %}
   {{ fields }}

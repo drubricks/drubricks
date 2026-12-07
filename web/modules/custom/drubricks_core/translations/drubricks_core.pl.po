@@ -473,3 +473,13 @@ msgstr "Miesiąc"
 
 msgid "Sort by the date (its sort with the same granularity)."
 msgstr "Sortuj według daty (jej sortowanie z tą samą dokładnością)."
+
+# The stage path of a record (StageForm).
+msgid "Stage"
+msgstr "Etap"
+
+msgid "Move to @stage"
+msgstr "Przenieś do: @stage"
+
+msgid "Moved %label to %stage."
+msgstr "Przeniesiono %label do: %stage."

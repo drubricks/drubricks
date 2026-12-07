@@ -22,6 +22,21 @@ drubricks_core.settings:
   requirements:
     _permission: 'administer site configuration'
 
+# Moves a record to another stage of its board (ScreenHandler::stagePath()).
+drubricks_core.stage:
+  path: '/apps/_stage/{entity_type_id}/{entity}'
+  defaults:
+    _form: '\Drupal\drubricks_core\Form\StageForm'
+    _title: 'Stage'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type_id}'
+  requirements:
+    _drubricks_screen_access: 'entity_type_id'
+    _entity_access: 'entity.update'
+    entity: '\d+'
+
 # Saves a move on a board view (lane + order fields only, validated).
 drubricks_core.board_move:
   path: '/apps/_board/{entity_type_id}/{entity}'
